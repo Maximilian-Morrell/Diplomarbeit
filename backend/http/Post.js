@@ -75,11 +75,16 @@ router.post("/type", AuthMiddleware, async (req, res) => {
 
 router.post("/country", AuthMiddleware, async (req, res) => {
     try {
-        const { name, geoID, loadStates } = req.body;
+        const { name, loadStates } = req.body;
+        const geoIDData = await fetch(
+            `https://api.geoapify.com/v1/geocode/search?country=${name}&type=country&format=json&apiKey=${process.env.GEOAPIFY_API_KEY}`
+        )
+        const geoIDdata = await geoIDData.json();
+        const geoID = geoIDdata.results[0].place_id
         const countries = await AddCountry(name, geoID);
         console.log(loadStates)
         if (loadStates) {
-            LoadRegions(geoID)
+           await LoadRegions(geoID)
         }
         res.json({countries: countries});
     } catch (error) {
@@ -96,10 +101,10 @@ async function LoadRegions(geoID) {
         )
         const resultData = await data.json();
         for(var entry of resultData.features) {
-            console.log(entry)
-
-           await AddRegion(entry.properties.name, country.id, geoID);
+            await AddRegion(entry.properties.name_international.en || entry.properties.name, country.id, geoID)
         }
+
+        return true;
     } catch (err) {
         console.error(err)
     }

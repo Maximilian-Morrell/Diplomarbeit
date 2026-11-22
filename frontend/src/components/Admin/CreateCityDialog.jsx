@@ -72,7 +72,7 @@ export default function CreateCityDialog(props) {
         }
     };
 
-    const [selectedFile, setSelectedFile] = React.useState(null);
+    
     const uploadRef = React.useRef(null);
     function handlePictureUploadBtn(event) {
         const file = event.target.files[0];

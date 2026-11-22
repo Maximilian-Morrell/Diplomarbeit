@@ -1,6 +1,6 @@
-import { Box, Button, ButtonGroup, Divider, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
-import { DeleteCountry, getCitiesByRegion, getCountries, getRegionsByCountry } from "../../../API/ApiClient";
-import { RichTreeView, TreeItemCheckbox, TreeItemIconContainer, useTreeItem, useTreeItemModel } from "@mui/x-tree-view";
+import { Box, Button, ButtonGroup, CircularProgress, Divider, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
+import { AddNewCity, AddNewCountry, AddNewRegion, DeleteCity, DeleteCountry, DeleteRegion, getCities, getCitiesByRegion, getCountries, getRegionsByCountry, UpdateCity, UpdateCountry, UpdateRegion } from "../../../API/ApiClient";
+import { RichTreeView, TreeItemCheckbox, TreeItemIconContainer, useRichTreeViewApiRef, useTreeItem, useTreeItemModel } from "@mui/x-tree-view";
 import { TreeItemIcon } from '@mui/x-tree-view/TreeItemIcon';
 import { TreeItemDragAndDropOverlay } from '@mui/x-tree-view/TreeItemDragAndDropOverlay';
 import { getRegions } from "../../../API/ApiClient";
@@ -10,6 +10,8 @@ import Collapse from '@mui/material/Collapse';
 import { animated, useSpring } from '@react-spring/web';
 import { TreeItemLabel, TreeItemProvider } from "@mui/x-tree-view";
 import CountryEdit from "../../Admin/CountryEdit";
+import RegionEdit from "../../Admin/RegionEdit";
+import CityEdit from "../../Admin/CityEdit";
 
 
 
@@ -145,20 +147,39 @@ const CustomTreeItem = React.forwardRef(function CustomTreeItem(props, ref) {
 
 export default function GeoTab(props) {
 
-    const [mode, setMode] = React.useState("")
+    const apiRef = useRichTreeViewApiRef();
+
+    const [mode, setMode] = React.useState("Country")
+    const [userMode, setUserMode] = React.useState("Create")
+    const [selectedItemType, setSelectedItemType] = React.useState("")
     const [bigList, setBigList] = React.useState([]);
     const [countries, setCountries] = React.useState([]);
     const [regions, setRegions] = React.useState([]);
     const [cities, setCities] = React.useState([])
+    const [selectedItem, setSelectedItem] = React.useState(null);
+    const [loading, setLoading] = React.useState(false);
 
     const [lastSelectedItem, setLastSelectedItem] = React.useState([])
+    const [parentCountryID, setParentCountryID] = React.useState("")
+    const [parentRegionID, setParentRegionID] = React.useState("");
+
+    const [saveTrigger, setSaveTrigger] = React.useState(0)
+
+    const [formData, setFormData] = React.useState({ name: "", loadRegions: true, geoID: "" });
 
     const handleItemSelectionToggle = async (event, itemId = "", isSelected) => {
+        console.log(event)
+
         if (isSelected && itemId.startsWith("C")) {
             setMode("Country")
-            var ids = itemId.substring(1).split(',')
+            setSelectedItemType("Country")
+            setUserMode("Edit")
+            var ids = itemId.substring(2).split(',')
+            setParentCountryID(ids)
+            const selectedCountry = countries[countries.findIndex(c => c.id == ids)];
+            setSelectedItem(selectedCountry)
+            setFormData({ name: selectedCountry.name, loadRegions: true, geoID: selectedCountry.geoID })
             setLastSelectedItem(ids);
-            console.log(ids)
 
             try {
 
@@ -168,8 +189,15 @@ export default function GeoTab(props) {
         }
         else if (isSelected && itemId.startsWith("R")) {
             setMode("Region")
-            const ids = itemId.substring(1).split(',')
+            const ids = itemId.substring(2).split(',')
+            setSelectedItemType("Region")
+            setUserMode("Edit")
+            setParentRegionID(ids)
+            setParentCountryID(apiRef.current.getParentId(itemId).substring(2).split(','));
             setLastSelectedItem(ids);
+            const selectedRegion = regions[regions.findIndex(r => r.id == ids)]
+            setFormData({ name: selectedRegion.name, geoID: selectedRegion.geoID })
+            setSelectedItem(selectedRegion)
 
             try {
 
@@ -178,8 +206,17 @@ export default function GeoTab(props) {
             }
         } else if (isSelected && itemId.startsWith("c")) {
             setMode("City")
-            const ids = itemId.substring(1).split(',')
+            setUserMode("Edit")
+            const ids = itemId.substring(2).split(',')
+            const regionParent = apiRef.current.getParentId(itemId);
+            setParentCountryID(apiRef.current.getParentId(regionParent).substring(2).split(','));
+            setParentRegionID(regionParent.substring(2).split(','))
+            setSelectedItemType("City")
             setLastSelectedItem(ids);
+            const selectedCity = cities[cities.findIndex(r => r.id == ids)];
+            setSelectedItem(selectedCity)
+            console.log(selectedCity)
+            setFormData({ name: selectedCity.name, type: selectedCity.type, description: selectedCity.description, permission: selectedCity.permission_id, img: "/api/" + selectedCity.picture_url })
 
             try {
 
@@ -223,6 +260,7 @@ export default function GeoTab(props) {
                 const regio = await getRegions();
                 const citie = await getCities();
 
+
                 setCountries(countr);
                 setRegions(regio);
                 setCities(citie);
@@ -233,38 +271,224 @@ export default function GeoTab(props) {
         };
 
         loadData();
-    }, []);
+    }, [saveTrigger]);
+
+
+    const handleCreateNew = () => {
+        setSelectedItem(null)
+        setLastSelectedItem("")
+        setUserMode("Create");
+    }
+
+    const handleAddCountryBtnClick = () => {
+        setMode("Country");
+        setFormData({ name: "", loadRegions: true, geoID: "" })
+        apiRef.current.setItemSelection([])
+        handleCreateNew();
+    }
+
+    const handleAddRegionBtnClick = () => {
+        const countryID = parentCountryID || lastSelectedItem;
+        console.log("C-" + countryID)
+        apiRef.current.setItemSelection({
+            itemId: "C-" + countryID,
+            shouldBeSelected: true
+        })
+        setFormData({ name: "", geoID: "" })
+        setMode("Region")
+        handleCreateNew()
+    }
+
+    const handleAddCityBtnClick = () => {
+        const regionID = parentRegionID || lastSelectedItem;
+        console.log("R-" + regionID)
+        apiRef.current.setItemSelection({
+            itemId: "R-" + regionID,
+            shouldBeSelected: true
+        })
+        setFormData({ name: "", type: "", region: "", description: "", country: "", permission: "" })
+        setMode("City")
+        handleCreateNew()
+    }
+
+    const handleSaveBtn = async () => {
+        console.log(formData)
+
+        switch (mode) {
+            case "Country":
+                await handleSaveCountry();
+            case "Region":
+                await handleSaveRegion();
+            case "City":
+                await handleSaveCity();
+
+        }
+        setSaveTrigger(saveTrigger + 1);
+    }
+
+    const handleSaveCountry = async () => {
+        try {
+            setLoading(true)
+            if (selectedItem === null) {
+                const countries = await AddNewCountry(formData.name, formData.geoID, formData.loadRegions);
+                console.log(countries)
+                if (!countries) return;
+                setFormData({ name: "", geoID: "", loadRegions: true })
+                setCountries(countries)
+            }
+            else {
+                const countries = await UpdateCountry(formData.name, selectedItem.id)
+                console.log(countries);
+                if (!countries) return;
+                setFormData({ name: "", geoID: "", loadRegions: true })
+            }
+
+            setLoading(false)
+        } catch (error) {
+            console.error("Failed to create Country:", error);
+        }
+    }
+
+    const handleSaveRegion = async () => {
+        try {
+
+            if (selectedItem === null) {
+                const regions = await AddNewRegion(formData.name, parentCountryID);
+                console.log(regions)
+                if (!regions) return;
+                setFormData({ name: "", geoID: "" })
+            }
+            else {
+                console.log(selectedItem.id)
+                const regions = await UpdateRegion(formData.name, selectedItem.id, parentCountryID)
+                console.log(regions);
+                if (!regions) return;
+                setFormData({ name: "", geoID: "" })
+            }
+            setFormData({ name: "", country: "" })
+
+        } catch (error) {
+            console.error("Failed to create Region:", error);
+        }
+    }
+
+    const [selectedFile, setSelectedFile] = React.useState(null);
+    const handleSaveCity = async () => {
+        try {
+
+            if (selectedItem) {
+                const cities = await UpdateCity(selectedItem.id, formData.name, formData.type, parentRegionID, formData.description, formData.permission);
+
+                if (selectedFile != null) {
+                    uploadFile("city", city.id, selectedFile)
+                }
+                console.log(cities)
+                if (!cities) return;
+            }
+            else {
+                const cities = await AddNewCity(formData.name, formData.type, parentRegionID, formData.description, formData.permission, selectedFile);
+                console.log(cities)
+                if (!cities) return;
+            }
+
+            setFormData({ name: "", type: "", region: "", description: "", country: "", permission: "" })
+        } catch (error) {
+            console.error("Failed to create city:", error);
+        }
+    }
+
+    const handleDeleteBtn = async () => {
+        try {
+            switch (mode) {
+                case "Country":
+                    await handleDeleteCountry();
+                case "Region":
+                    await handleDeleteRegion();
+            }
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    const handleDeleteCountry = async () => {
+        try {
+            const country_item = bigList.find(i => i.oldID == lastSelectedItem);
+            for (var region_item of country_item.children) {
+                for (city_item of region_item.children) {
+                    await DeleteCity(city_item.oldID);
+                }
+                await DeleteRegion(region_item.oldID);
+            }
+            await DeleteCountry(country_item.oldID)
+            setSaveTrigger(saveTrigger + 1)
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+    const handleDeleteRegion = async () => {
+        try {
+            const country_item = bigList.find(i => i.oldID == parentCountryID);
+            const region_item = country_item.children.find(r => r.oldID == lastSelectedItem)
+
+            for (city_item of region_item.children) {
+                await DeleteCity(city_item.oldID);
+            }
+            await DeleteRegion(region_item.oldID);
+
+            setSaveTrigger(saveTrigger + 1)
+        } catch (err) {
+            console.error(err);
+        }
+    }
 
     return (
         <Box sx={{ flex: 1, minHeight: 0, height: '95%', m: 1, display: 'flex', flexDirection: 'row', gap: 1 }}>
-            <Paper elevation={3} sx={{ display: "flex", flex: 0.5, p: 1, minHeight: 0 }}>
+            <Paper elevation={3} sx={{ display: "flex", flex: 0.5, p: 1, minHeight: 0, flexDirection: "column" }}>
                 <RichTreeView
                     items={bigList}
+                    loading={loading}
                     getItemId={(item) => item.id}
                     slots={{ item: CustomTreeItem }}
                     sx={{ minHeight: 0, flex: 1, overflowY: 'auto' }}
                     onItemSelectionToggle={handleItemSelectionToggle}
+                    domStructure="nested"
+                    apiRef={apiRef}
                 ></RichTreeView>
-            </Paper>
-            <Paper elevation={3} sx={{ display: "flex", flex: 1, p: 1, minHeight: 0, flexDirection: "column" }}>
-                <Box sx={{ flex: 1 }}>
-                    {mode === "Country" ? (
-                        <CountryEdit />
-                    ) : mode === "Region" ? (
-                        <Typography>Region</Typography>
-                    ) : mode === "City" ? (
-                        <Typography>City</Typography>
-                    ) : (
-                        <Typography>Create</Typography>
-                    )}
-                </Box>
                 <Divider orientation="horizontal"></Divider>
-                <ButtonGroup fullWidth variant="contained">
-                    <Button>Add new Country</Button>
-                    <Button>Add new Region</Button>
-                    <Button>Add new City</Button>
+                <ButtonGroup fullWidth variant="outlined" sx={{ p: 1 }}>
+                    <Button onClick={handleAddCountryBtnClick}>Add new Country</Button>
+                    <Button onClick={handleAddRegionBtnClick} disabled={selectedItemType === ""}>Add new Region</Button>
+                    <Button onClick={handleAddCityBtnClick} disabled={selectedItemType === "" || selectedItemType === "Country"}>Add new City</Button>
                 </ButtonGroup>
             </Paper>
-        </Box>
+            <Paper elevation={3} sx={{ display: "flex", flex: 1, p: 1, minHeight: 0, flexDirection: "column" }}>
+                <Box sx={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
+                    {loading ? (
+                        <Box sx={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", alignItems: "center" }}>
+                            <CircularProgress size={65}></CircularProgress>
+                            <Typography variant="overline">Adding Regions to country</Typography>
+                        </Box>
+                    ) : (
+                        <>
+                            <Typography variant="h6" >{userMode} {mode}</Typography>
+                            <Box sx={{ flex: 1 }}>
+                                {mode === "Country" ? (
+                                    <CountryEdit country={selectedItem} userMode={userMode} formData={formData} setFormData={setFormData} />
+                                ) : mode === "Region" ? (
+                                    <RegionEdit region={selectedItem} userMode={userMode} formData={formData} setFormData={setFormData} />
+                                ) : (
+                                    <CityEdit city={selectedItem} userMode={userMode} formData={formData} setFormData={setFormData} setSelectedFile={setSelectedFile} selectedFile={selectedFile} />
+                                )}
+                            </Box>
+                            <ButtonGroup fullWidth variant="contained">
+                                <Button onClick={handleSaveBtn}>{userMode}</Button>
+                                <Button disabled={userMode === "Create"} color="error" onClick={handleDeleteBtn}>Delete</Button>
+                            </ButtonGroup>
+                        </>
+                    )}
+                </Box>
+            </Paper >
+        </Box >
     )
 }

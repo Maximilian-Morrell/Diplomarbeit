@@ -110,10 +110,8 @@ export default function AdminDashboard() {
             <TabContext value={value}>
                 <Box sx={{ display: "flex", alignItems: "center", width: "100%" }}>
                     <TabList onChange={handleChange} aria-label="tabs" sx={{ borderColor: "divider", flexGrow: 1 }}>
-                        {hasPermission("PlacesAdmin") && <Tab label="Countries" value="0" />}
-                        {hasPermission("PlacesAdmin") && <Tab label="Regions" value="1" />}
-                        {hasPermission("PlacesAdmin") && <Tab label="Cities" value="2" />}
-                        {hasPermission("PlacesAdmin") && <Tab label="Places (Alpha)" value="3" />}
+                        {hasPermission("PlacesAdmin") && <Tab label="Data" value="0" />}
+                        {hasPermission("PlacesAdmin") && <Tab label="Places" value="3" />}
                         {hasPermission("PlacesAdmin") && <Tab label="Types" value="4" />}
                         {hasPermission("UserAdmin") && <Tab label="Users" value="5" />}
                         {hasPermission("PlacesAdmin") && <Tab label="Interests" value="6" />}
@@ -134,12 +132,6 @@ export default function AdminDashboard() {
                 <Box>
                     <TabPanel value="0" tabIndex={0} sx={{ height: "750px", overflowY: "auto", boxSizing: "border-box" }}>
                         <GeoTab></GeoTab>
-                    </TabPanel>
-                    <TabPanel value="1" tabIndex={0} sx={{ height: "750px", overflowY: "auto", boxSizing: "border-box" }}>
-                        <RegionTable regions={regions} currentRegion={selectedRegion} selectRegion={setSelectedRegion} deleteRegion={handleDelete}></RegionTable>
-                    </TabPanel>
-                    <TabPanel value="2" tabIndex={0} sx={{ height: "750px", overflowY: "auto", boxSizing: "border-box" }}>
-                        <CityTable cities={cities} currentCity={selectedCity} selectCity={setSelectedCity} deleteCity={handleDelete}></CityTable>
                     </TabPanel>
                     <TabPanel value="3" tabIndex={0} sx={{ height: "750px", overflowY: "auto", boxSizing: "border-box" }}>
                         <PlaceTable ></PlaceTable>

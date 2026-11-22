@@ -50,15 +50,19 @@ router.post("/post/city", AuthMiddleware, async (req, res) => {
         const oldImageURL = await hasCityImage(cityID)
         console.log(oldImageURL)
 
-        if (oldImageURL.picture_url != null) {
-            console.log(oldImageURL.picture_url)
-            console.log(path.join(process.cwd(), oldImageURL.picture_url))
-            await fs.rm(path.join(process.cwd(), oldImageURL.picture_url))
+        try {
+            if (oldImageURL != null) {
+                console.log(oldImageURL.picture_url)
+                console.log(path.join(process.cwd(), oldImageURL.picture_url))
+                await fs.rm(path.join(process.cwd(), oldImageURL.picture_url))
+            }
+
+
+        } catch (err) {
+            console.error(err)
         }
 
-
         const imageResult = await UpdateCityImage(cityID, imageUrl);
-
         res.status(201).json({
             message: "File uploaded successfully.",
             filename: filePath

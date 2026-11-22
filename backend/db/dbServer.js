@@ -673,6 +673,7 @@ export async function AddCity(name, type, region, description, permission, geoID
     var conn;
 
     const regionO = await GetRegion(region);
+    console.log(regionO)
     const country = await GetCountry(regionO.country_id);
     const coordinates = await getCityLocation(name, country.name)
 
@@ -857,6 +858,7 @@ export async function AddRegion(name, country_id, geoID) {
 
     try {
         conn = await pool.getConnection();
+        console.log(name)
 
         const result = await conn.query(`INSERT INTO regions (name, country_id, geoID) VALUES (?, ?, ?)`, [name, country_id, geoID]);
         const Regions = await GetRegions();
@@ -1001,7 +1003,9 @@ export async function hasCityImage(id) {
         const picture_url = await conn.query(`SELECT picture_url FROM cities WHERE id = ?`, [id]);
 
         conn.release();
-        return picture_url[0];
+        console.log("Test")
+        console.log(picture_url[0] || "Test")
+        return picture_url[0] || null;
     } catch (err) {
         console.log(err)
         if (conn) conn.release();
