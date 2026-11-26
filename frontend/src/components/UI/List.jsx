@@ -10,7 +10,7 @@ export default function List({ Type, children}) {
     const [page, setPage] = React.useState(1);
 
     return (
-        <Box sx={{ width: '100%', display: "flex", flexWrap: "wrap", gap: 1}}>
+        <Box sx={{ width: '100%', display: "flex", flexWrap: "wrap", gap: 1, justifyContent: "space-evenly"}}>
             {children}
         </Box>
     )

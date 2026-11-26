@@ -317,10 +317,13 @@ export default function GeoTab(props) {
         switch (mode) {
             case "Country":
                 await handleSaveCountry();
+                break;
             case "Region":
                 await handleSaveRegion();
+                break;
             case "City":
                 await handleSaveCity();
+                break;
 
         }
         setSaveTrigger(saveTrigger + 1);
@@ -398,13 +401,22 @@ export default function GeoTab(props) {
     }
 
     const handleDeleteBtn = async () => {
+        console.log(mode)
         try {
             switch (mode) {
                 case "Country":
                     await handleDeleteCountry();
+                    break;
                 case "Region":
                     await handleDeleteRegion();
+                    break;
+                case "City":
+                    await handleDeleteCity();
+                    break;
             }
+            setMode("Country");
+            setFormData({name: "", loadRegions: true, geoID: ""})
+            setUserMode("Create");
         } catch (err) {
             console.error(err);
         }
@@ -412,14 +424,8 @@ export default function GeoTab(props) {
 
     const handleDeleteCountry = async () => {
         try {
-            const country_item = bigList.find(i => i.oldID == lastSelectedItem);
-            for (var region_item of country_item.children) {
-                for (city_item of region_item.children) {
-                    await DeleteCity(city_item.oldID);
-                }
-                await DeleteRegion(region_item.oldID);
-            }
-            await DeleteCountry(country_item.oldID)
+
+            await DeleteCountry(lastSelectedItem)
             setSaveTrigger(saveTrigger + 1)
         } catch (err) {
             console.error(err);
@@ -428,13 +434,18 @@ export default function GeoTab(props) {
 
     const handleDeleteRegion = async () => {
         try {
-            const country_item = bigList.find(i => i.oldID == parentCountryID);
-            const region_item = country_item.children.find(r => r.oldID == lastSelectedItem)
 
-            for (city_item of region_item.children) {
-                await DeleteCity(city_item.oldID);
-            }
-            await DeleteRegion(region_item.oldID);
+            await DeleteRegion(lastSelectedItem)
+            setSaveTrigger(saveTrigger + 1)
+        } catch (err) {
+            console.error(err);
+        }
+    }
+
+        const handleDeleteCity = async () => {
+        try {
+
+            await DeleteCity(lastSelectedItem);
 
             setSaveTrigger(saveTrigger + 1)
         } catch (err) {

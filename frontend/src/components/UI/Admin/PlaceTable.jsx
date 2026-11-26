@@ -1,4 +1,4 @@
-import { Box, Button, CardMedia, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
+import { Box, Button, ButtonGroup, CardMedia, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from "@mui/material";
 import { getCities, getGeoCategories, getPlaceMapForAdmin, getPlacesByCityAndCategory, LoadPlacesFromOpenStreetMap } from "../../../API/ApiClient";
 import { RichTreeView } from '@mui/x-tree-view/RichTreeView';
 import { styled, alpha } from '@mui/material/styles';
@@ -50,6 +50,8 @@ import {
 } from '@mui/x-tree-view/TreeItem';
 import TypeTable from "./TypeTable";
 import Map from "../../Map";
+import PlaceCard from "../Cards/PlaceCard";
+import List from "../List";
 
 export function CustomLabel({ icon: Icon, expandable, children, ...other }) {
     return (
@@ -396,11 +398,14 @@ export default function PlaceTable() {
     }, [places]);
 
     const [lastSelectedItem, setLastSelectedItem] = React.useState(null);
+    const [formData, setFormData] = React.useState({name: "", brand: "", url: "", suburb: "", address: ""})
+    const [mode, setMode] = React.useState("Create")
     const [lastSelectedCity, setLastSelectedCity] = React.useState(null);
     const [lastCenter, setLastCenter] = React.useState([0.0000, 0.0000]);
+    const [zoom, setZoom] = React.useState(9);
     const [selectedPlace, setSelectedPlace] = React.useState(null);
+    const [MarkerPlaces, setMarkerPlaces] = React.useState([])
 
-    const [mapURL, setMapURL] = React.useState("");
 
     const handleItemSelectionToggle = async (event, itemId = "", isSelected) => {
         if (isSelected && itemId.startsWith("F")) {
@@ -410,7 +415,11 @@ export default function PlaceTable() {
             try {
                 const test = await getPlacesByCityAndCategory(ids[0], ids[1])
                 setPlaces(test);
-                ManageMarkers(test)
+                setMarkerPlaces(test)
+                const city = Cities.find(c => c.originalId == ids[0]);
+
+                const coordinates = [Number(city.latitude), Number(city.longitude)]
+                setLastCenter(coordinates)
             } catch (error) {
                 console.error(error);
             }
@@ -443,7 +452,7 @@ export default function PlaceTable() {
                 place => place.category_id === Number(lastSelectedItem[1])
             );
             setPlaces(filteredPlaces);
-            ManageMarkers(filteredPlaces)
+            setMarkerPlaces(filteredPlaces)
 
             console.log("Loaded places:", result.places);
 
@@ -452,25 +461,54 @@ export default function PlaceTable() {
         }
     };
 
-    async function SetSelectedPlace(place) {
-        setSelectedPlace(place)
-        setMapURL(await getPlaceMapForAdmin(place))
+    React.useEffect(() => {
+        const ManageMarkers = () => {
+            const markers = []
+            for (var item of MarkerPlaces) {
+                console.log(item)
+                const marker = {
+                    id: item.id,
+                    name: item.name,
+                    lon: item.longitude,
+                    lat: item.latitude
+                }
+                markers.push(marker);
+            }
+            setMarkers(markers)
+        }
+        ManageMarkers();
+    }, [MarkerPlaces])
+
+    const HandlePlaceSelect = (place) => {
+        if (selectedPlace === null) {
+            placeSelect(place)
+        }
+        else if (selectedPlace.id == place.id) {
+            setSelectedPlace(null)
+            setFormData({name: "", brand: "", url: "", suburb: "", address: ""})
+            setMarkerPlaces(places)
+            setZoom(9)
+
+            const city = Cities.find(c => c.originalId == lastSelectedItem[0]);
+
+            const coordinates = [Number(city.latitude), Number(city.longitude)]
+            setLastCenter(coordinates)
+        }
+        else {
+            placeSelect(place);
+        }
     }
 
-    const ManageMarkers = (PlaceList) => {
-        const markers = [];
-        for (var item of PlaceList) {
-            console.log(item)
-            const marker = {
-                id: item.id,
-                name: item.name,
-                lon: item.longitude,
-                lat: item.latitude
-            }
-            markers.push(marker);
-        }
-        setMarkers(markers)
+    function placeSelect(place) {
+        const tempList = [];
+        tempList.push(place);
+        setFormData({name: place.name, brand: place.brand, url: place.website, suburb: place.suburb, address: place.address})
+        setMarkerPlaces(tempList)
+        setSelectedPlace(place)
+        setLastCenter([place.latitude, place.longitude])
+        setZoom(12)
     }
+
 
     return (
         <Box sx={{ flex: 1, minHeight: 0, height: '95%', m: 1, display: 'flex', flexDirection: 'row', gap: 1 }}>
@@ -485,42 +523,32 @@ export default function PlaceTable() {
             </Paper>
             <Paper elevation={3} sx={{ display: "flex", flexDirection: "column", flex: 1, p: 1, minHeight: 0 }}>
                 <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
-                    <TableContainer component={Paper} sx={{ flex: 1 }}>
-                        <Table sx={{ width: '100%' }}>
-                            <TableHead>
-                                <TableRow>
-                                    <TableCell>ID</TableCell>
-                                    <TableCell>Name</TableCell>
-                                    <TableCell>Brand</TableCell>
-                                    <TableCell>Suburb</TableCell>
-                                    <TableCell>Address</TableCell>
-                                </TableRow>
-                            </TableHead>
+                    <List>
+                        {places.map((place) => (
+                            <PlaceCard key={place.id} Place={place} isMini onClick={() => HandlePlaceSelect(place)} selected={place.id == selectedPlace?.id}></PlaceCard>
+                        ))}
+                    </List>
 
-                            <TableBody>
-                                {places.map((place) => (
-                                    <TableRow key={place.id} hover onClick={() => SetSelectedPlace(place)} sx={{ cursor: "pointer" }} selected={selectedPlace?.id === place.id}>
-                                        <TableCell>{place.id}</TableCell>
-                                        <TableCell>{place.name}</TableCell>
-                                        <TableCell>{place.brand}</TableCell>
-                                        <TableCell>{place.suburb}</TableCell>
-                                        <TableCell>{place.address}</TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    </TableContainer>
                 </Box>
                 <Button sx={{ display: lastSelectedItem === null ? 'none' : 'inline-flex', m: 1 }} variant="contained" onClick={loadFromOSM}>Load</Button>
             </Paper>
             <Paper sx={{ flex: 0.5, p: 1, display: "flex" }}>
                 <Box sx={{ ml: 0.5, display: "flex", flexDirection: "column", flex: 1 }}>
-                    <Box sx={{ flex: 1 }}>
-                        <Typography variant="overline" sx={{ display: selectedPlace?.brand === null ? 'none' : 'inline-flex' }}>{selectedPlace?.brand}</Typography>
-                        <Typography variant="h5" sx={{ fontWeight: "bold" }}>{selectedPlace?.name}</Typography>
+                    <Box sx={{ flex: 1, display: "flex", flexDirection: "column", mb: 1}}>
+                        <TextField fullWidth label="Name" name="name" sx={{ flex: 1 }} value={formData.name}></TextField>
+                        <TextField fullWidth label="Brand" name="brand" sx={{ flex: 1 }} value={formData.brand}></TextField>
+                        <TextField fullWidth label="URL" name="url" sx={{ flex: 1 }} value={formData.url}></TextField>
+                        <Box sx={{ flex: 1, display: "flex", gap: 1 }}>
+                            <TextField fullWidth label="Suburb" name="suburb" sx={{ flex: 1 }} value={formData.suburb}></TextField>
+                            <TextField fullWidth label="Address" name="address" sx={{ flex: 1 }} value={formData.address}></TextField>
+                        </Box>
+                        <ButtonGroup fullWidth>
+                            <Button>Save/Edit</Button>
+                            <Button>Delete</Button>
+                        </ButtonGroup>
                     </Box>
                     <Box sx={{ flex: 0.7 }}>
-                        <Map sx={{ flex: 1 }} centerOfMap={lastCenter} markers={currentMarkers}></Map>
+                        <Map sx={{ flex: 1 }} centerOfMap={lastCenter} markers={currentMarkers} zoom={zoom}></Map>
                     </Box>
                 </Box>
             </Paper>

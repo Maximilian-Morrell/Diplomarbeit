@@ -43,7 +43,8 @@ export async function CheckDB() {
             geoID varchar(255),
             
             FOREIGN KEY (country_id)
-                REFERENCES countries(id))`)
+                REFERENCES countries(id)
+                ON DELETE CASCADE)`)
 
 
         await con.query(`
@@ -56,13 +57,15 @@ export async function CheckDB() {
             latitude DECIMAL(10, 8) NOT NULL,
             longitude DECIMAL(11, 8) NOT NULL,
             region_id INT NOT NULL,
-            permission_id INT NOT NULL,
+            permission_id INT DEFAULT 1,
             geoID VARCHAR(255),
             
             FOREIGN KEY (region_id)
-                REFERENCES regions(id),
+                REFERENCES regions(id)
+                ON DELETE CASCADE,
             FOREIGN KEY (permission_id)
-                REFERENCES permissions(id))`);
+                REFERENCES permissions(id)
+                ON DELETE SET DEFAULT)`);
 
         console.log("Table cities is ready!")
 
@@ -98,8 +101,12 @@ export async function CheckDB() {
             
             UNIQUE (user_id, permission_id),
             
-            FOREIGN KEY (user_id) REFERENCES users(id),
-            FOREIGN KEY (permission_id) REFERENCES permissions(id))`);
+            FOREIGN KEY (user_id) 
+                REFERENCES users(id)
+                ON DELETE CASCADE,
+            FOREIGN KEY (permission_id) 
+                REFERENCES permissions(id)
+                ON DELETE CASCADE)`);
 
 
         console.log("Table permissions is ready!")
@@ -194,10 +201,14 @@ export async function CheckDB() {
             website VARCHAR(255),
             place_id VARCHAR(255) UNIQUE,
             city_id int NOT NULL,
-            category_id int NOT NULL,
+            category_id int,
 
-            FOREIGN KEY (city_id) REFERENCES cities(id),
-            FOREIGN KEY (category_id) REFERENCES geocategories(id)
+            FOREIGN KEY (city_id) 
+                REFERENCES cities(id)
+                ON DELETE CASCADE,
+            FOREIGN KEY (category_id) 
+                REFERENCES geocategories(id)
+                ON DELETE SET NULL
             )`)
 
         con.release();
@@ -665,21 +676,27 @@ async function getCityLocation(name, countryName) {
         }
     })
     const data = await cityGeoData.json();
+    console.log(data);
     const coordinates = [data.results[0].lat, data.results[0].lon]
-    return coordinates;
+    const resultData = {
+        place_id: data.results[0].place_id,
+        coordinates: coordinates
+    }
+    console.log(resultData)
+    return resultData;
 }
 
-export async function AddCity(name, type, region, description, permission, geoID) {
+export async function AddCity(name, type, region, description, permission) {
     var conn;
 
     const regionO = await GetRegion(region);
     console.log(regionO)
     const country = await GetCountry(regionO.country_id);
-    const coordinates = await getCityLocation(name, country.name)
+    const cityData = await getCityLocation(name, country.name)
 
     try {
         conn = await pool.getConnection();
-        const result = await conn.query(`INSERT INTO cities (name, type, description, region_id, permission_id, latitude , longitude) VALUES (?, ?, ?, ?, ?, ?, ?)`, [name, type, description, region, permission, coordinates[0], coordinates[1]]);
+        const result = await conn.query(`INSERT INTO cities (name, type, description, region_id, permission_id, latitude , longitude, geoID) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [name, type, description, region, permission, cityData.coordinates[0], cityData.coordinates[1], cityData.place_id]);
         conn.release()
         return Number(result.insertId);
     } catch (err) {
