@@ -23,7 +23,7 @@ export default function CT_City({ selectedCity, setSelectedCity, cities }) {
                             <Typography variant="subtitle1" color="textSecondary">Search for a city or select one from the list below</Typography>
                         </Box>
                     </Box>
-                    <TextField variant="standard" sx={{ ml: 1, width: "100%" }} fullWidth label="City search" placeholder="Search for a city..." slotProps={{
+                    <TextField disabled variant="standard" sx={{ ml: 1, width: "100%" }} fullWidth label="City search" placeholder="Search for a city... (coming soon)" slotProps={{
                         input: {
                             startAdornment: (
                                 <SearchRoundedIcon></SearchRoundedIcon>

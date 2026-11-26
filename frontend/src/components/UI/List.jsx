@@ -5,12 +5,12 @@ import Pagination from '@mui/material/Pagination';
 import * as React from 'react';
 
 
-export default function List({ Type, children}) {
+export default function List({ Type = "row", children}) {
 
     const [page, setPage] = React.useState(1);
 
     return (
-        <Box sx={{ width: '100%', display: "flex", flexWrap: "wrap", gap: 1, justifyContent: "space-evenly"}}>
+        <Box sx={{ width: '100%', display: "flex", flexDirection:Type, flexWrap: "wrap", gap: 1, justifyContent: "space-evenly"}}>
             {children}
         </Box>
     )

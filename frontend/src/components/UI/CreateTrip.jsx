@@ -117,9 +117,6 @@ export default function CreateTrip(props) {
 
     const [remarks, setRemarks] = React.useState("")
 
-    const [aiThinking, setAiThinking] = React.useState("");
-    const [aiResult, setAiResult] = React.useState(null);
-
     const loadActivites = async () => {
         try {
             setActivities(await getIntersts())
@@ -147,9 +144,9 @@ export default function CreateTrip(props) {
             open={open}
             sx={{
                 '& .MuiDialog-paper': {
-                    width: '97vw',
+                    width: '98vw',
                     height: '97vh',
-                    maxWidth: '97vw',
+                    maxWidth: '98vw',
                     maxHeight: '97vh',
                     margin: 0,
                     overflow: 'hidden',
@@ -292,7 +289,7 @@ export default function CreateTrip(props) {
                             ) : (
                                 <CT_Generate
                                     tripData={{
-                                        city: cities[selectedCity]?.name,
+                                        city: cities[selectedCity],
                                         numberOfAdults: numberOfAdults,
                                         numberOfTeens: numberOfTeens,
                                         numberOfChildren: numberOfChildren,
@@ -308,8 +305,6 @@ export default function CreateTrip(props) {
                                         })),
                                         remarks: remarks
                                     }}
-                                    onThinking={setAiThinking}
-                                    onResult={setAiResult}
                                 />
                             )}
                         </Box>
