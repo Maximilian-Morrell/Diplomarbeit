@@ -1,5 +1,5 @@
 import express from 'express'
-import { GetUser, UpdateCity, UpdateCountry, UpdateRegion, UpdateUser, UpdateUserPassword, UpdateType, UpdateInterest } from '../db/dbServer.js';
+import { GetUser, UpdateCity, UpdateCountry, UpdateRegion, UpdateUser, UpdateUserPassword, UpdateType, UpdateInterest, UpdateTripRequest } from '../db/dbServer.js';
 import { AuthMiddleware, } from '../middleware/authMiddleware.js'
 import jwt from 'jsonwebtoken';
 import "dotenv/config";
@@ -108,6 +108,16 @@ router.put("/place", AuthMiddleware, async (req, res) => {
     } catch (error) {
         console.error('Error updating place:', error);
         res.status(500).json({ message: 'Failed to update Place' });
+    }
+})
+
+router.put("/TripRequest", AuthMiddleware, async (req, res) => {
+    try {
+        const result = await UpdateTripRequest(req.body);
+        res.status(200);
+    } catch (error) {
+        console.error('Error updating tripRequest:', error);
+        res.status(500).json({ message: 'Failed to update tripRequest' });
     }
 })
 

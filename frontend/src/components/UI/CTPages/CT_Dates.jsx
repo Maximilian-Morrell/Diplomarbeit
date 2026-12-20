@@ -78,12 +78,12 @@ export default function CT_Dates(props) {
                 <Box sx={{ pt: 3, m: 1, width: "99%", alignItems: "flex-start", display: "flex", gap: 2 }}>
 
                     <Box sx={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
-                        <DatePicker label="Arrival Date" sx={{ flex: 1 }} disablePast value={arrivalDate} onChange={changeArrival}></DatePicker>
-                        <TimePicker label="Arrival Time" value={arrivalDate} onChange={changeArrivalTime}></TimePicker>
+                        <DatePicker label="Arrival at Destination Date" sx={{ flex: 1 }} disablePast value={arrivalDate} onChange={changeArrival}></DatePicker>
+                        <TimePicker label="Arrival at Destination Time" value={arrivalDate} onChange={changeArrivalTime}></TimePicker>
                     </Box>
                     <Box sx={{ flex: 1, display: "flex", flexDirection: "column", gap: 2 }}>
-                        <DatePicker label="Depature Date" sx={{ flex: 1 }} disablePast minDate={arrivalDate.add(1, "day")} value={depatureDate} onChange={changeDepature}></DatePicker>
-                        <TimePicker label="Depature Time" value={depatureDate} onChange={changeDepatureTime}></TimePicker>
+                        <DatePicker label="Departure from Destination Date" sx={{ flex: 1 }} disablePast minDate={arrivalDate.add(1, "day")} value={depatureDate} onChange={changeDepature}></DatePicker>
+                        <TimePicker label="Departure from Destination Time" value={depatureDate} onChange={changeDepatureTime}></TimePicker>
                     </Box>
                 </Box>
                 <Typography color="textSecondary" sx={{ textAlign: "end", pr: 2 }}>Current stay: {stay} {stay > 1 ? "Days" : "Day"}</Typography>

@@ -12,9 +12,10 @@ import Backdrop from '@mui/material/Backdrop';
 import Paper from '@mui/material/Paper';
 import Divider from '@mui/material/Divider';
 import CreateTrip from '../UI/CreateTrip';
-import { getUser } from '../../API/ApiClient';
+import { getCity, getIntersts, getTripRequests, getUser } from '../../API/ApiClient';
 import { useAuth } from '../../AuthContext';
-import  Tooltip  from '@mui/material/Tooltip';
+import Tooltip from '@mui/material/Tooltip';
+import TripRequestCard from '../UI/Cards/TripRequestCard';
 
 
 
@@ -23,6 +24,8 @@ export default function TripDashboard() {
     document.title = "Holidai: Dashboard"
     const [value, setValue] = React.useState('0');
     const { user } = useAuth();
+    const [tripRequests, setTripRequests] = React.useState([]);
+    const [activeTripRequest, setActiveTripRequest] = React.useState(null);
 
     const handleChange = (event, newValue) => {
         setValue(newValue);
@@ -34,10 +37,36 @@ export default function TripDashboard() {
         setOpen(true);
     };
 
+    const handleSelectTripRequest = (tripRequest) => {
+        console.log(tripRequest)
+        setActiveTripRequest(tripRequest)
+        setOpen(true);
+    };
+
     const handleClose = (value) => {
         setOpen(false);
-        setSelectedValue(value);
+        console.log("Test")
+        setActiveTripRequest(null)
     };
+
+    const RefreshTripRequests = async () => {
+        const loadedtripRequests = await getTripRequests();
+
+        for (const tripRequest of loadedtripRequests) {
+            const city = await getCity(tripRequest.city_id)
+            console.log(city);
+            tripRequest.cityPicture = city.picture_url;
+            tripRequest.cityName = city.name;
+        }
+
+        setTripRequests(loadedtripRequests);
+
+        console.log(loadedtripRequests)
+    }
+
+    React.useEffect(() => {
+        RefreshTripRequests();
+    }, [])
 
     return (
         <Box >
@@ -49,7 +78,8 @@ export default function TripDashboard() {
                         aria-label="tabs"
                         sx={{ borderColor: 'divider', flexGrow: 1 }}>
                         <Tab label="Planned" value="0"></Tab>
-                        <Tab label="Trip history" value="1"></Tab>
+                        <Tab label="Saved Requests" value="1"></Tab>
+                        <Tab label="Trip history" value="2"></Tab>
                     </TabList>
                     <Tooltip describeChild title={!user.emailVerified ? "Verify your E-Mail" : "Test"}>
                         <span>
@@ -65,11 +95,18 @@ export default function TripDashboard() {
                         <List Type={0} />
                     </TabPanel>
                     <TabPanel value="1" tabIndex={0} sx={{ height: '750px', overflowY: 'auto', boxSizing: 'border-box' }}>
-                        <List Type={1} />
+                        <List Type={1} >
+                            {tripRequests.map(tripRequest => (
+                                <TripRequestCard tripRequest={tripRequest} onClick={() => handleSelectTripRequest(tripRequest)}></TripRequestCard>
+                            ))}
+                        </List>
+                    </TabPanel>
+                    <TabPanel value="2" tabIndex={0} sx={{ height: '750px', overflowY: 'auto', boxSizing: 'border-box' }}>
+                        <List Type={2} />
                     </TabPanel>
                 </Box>
             </TabContext>
-            <CreateTrip open={open} onClose={handleClose}></CreateTrip>
+            <CreateTrip open={open} onClose={handleClose} tripRequest={activeTripRequest} setActiveTripRequest={setActiveTripRequest}></CreateTrip>
         </Box>
     );
 }

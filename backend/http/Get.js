@@ -1,5 +1,5 @@
 import express from 'express'
-import { GetCities, GetCountries, GetCountry, GetCity, GetUser, newVerificationEMail, GetPermissions, GetPermission, GetRegions, GetRegionsByCountry, GetUsers, GetRegion, GetTypes, GetTypesByID, GetInterests, GetInterest, GetPlacesForList, GetGeoCategories, GetPlacesByCityAndCategory, GetCitiesByRegion } from '../db/dbServer.js';
+import { GetCities, GetCountries, GetCountry, GetCity, GetUser, newVerificationEMail, GetPermissions, GetPermission, GetRegions, GetRegionsByCountry, GetUsers, GetRegion, GetTypes, GetTypesByID, GetInterests, GetInterest, GetPlacesForList, GetGeoCategories, GetPlacesByCityAndCategory, GetCitiesByRegion, GetTripRequestsByUserId } from '../db/dbServer.js';
 import { AuthMiddleware } from '../middleware/authMiddleware.js'
 import path from "path";
 import crypto from "crypto";
@@ -39,6 +39,11 @@ router.get('/regions/country', async (req, res) => {
 router.get('/types', async (req, res) => {
     const tags = await GetTypes();
     res.json(tags);
+}) 
+
+router.get('/city', async (req, res) => {
+    const city = await GetCity(req.query.id);
+    res.json(city);
 }) 
 
 router.get('/type', async (req, res) => {
@@ -219,6 +224,14 @@ router.get("/places/city_cat", async (req, res) => {
 router.get("/GeoCategories", async (req, res) => {
     try {
         res.json(await GetGeoCategories())
+    } catch (error) {
+        console.error(error)
+    }
+})
+
+router.get("/TripRequests", AuthMiddleware, async (req, res) => {
+    try {
+        res.json(await GetTripRequestsByUserId(req.user.id))
     } catch (error) {
         console.error(error)
     }

@@ -70,12 +70,9 @@ export default function AdminDashboard() {
     };
 
     const handleClickOpen = () => {
-        if (value === "0") setCountryOpen(true);
-        if (value === "1") setRegionOpen(true);
-        if (value === "3") setTypeOpen(true);
-        if (value === "2") setCityOpen(true);
-        if (value === "4") setUserOpen(true);
-        if (value === "5") setInterestOpen(true);
+        if (value === "2") setTypeOpen(true);
+        if (value === "3") setUserOpen(true);
+        if (value === "4") setInterestOpen(true);
     };
 
     const handleClose = () => {
@@ -111,38 +108,38 @@ export default function AdminDashboard() {
                 <Box sx={{ display: "flex", alignItems: "center", width: "100%" }}>
                     <TabList onChange={handleChange} aria-label="tabs" sx={{ borderColor: "divider", flexGrow: 1 }}>
                         {hasPermission("PlacesAdmin") && <Tab label="Data" value="0" />}
-                        {hasPermission("PlacesAdmin") && <Tab label="Places" value="3" />}
-                        {hasPermission("PlacesAdmin") && <Tab label="Types" value="4" />}
-                        {hasPermission("UserAdmin") && <Tab label="Users" value="5" />}
-                        {hasPermission("PlacesAdmin") && <Tab label="Interests" value="6" />}
+                        {hasPermission("PlacesAdmin") && <Tab label="Places" value="1" />}
+                        {hasPermission("PlacesAdmin") && <Tab label="Types" value="2" />}
+                        {hasPermission("UserAdmin") && <Tab label="Users" value="3" />}
+                        {hasPermission("PlacesAdmin") && <Tab label="Interests" value="4" />}
                     </TabList>
-                    <Button onClick={handleClickOpen} disabled={!user.emailVerified}>
-                        <AddRoundedIcon />
-                        <Typography>{
-                            value === "0" && selectedCountry != null ? "Edit Country" : value === "0" ? "New Country" :
-                                value === "1" && selectedRegion != null ? "Edit Region" : value === "1" ? "New Region" :
-                                    value === "2" && selectedCity != null ? "Edit City" : value === "2" ? "New City" :
-                                        value === "3" && selectedType != null ? "Edit Place" : value === "3" ? "New Place" :
-                                            value === "4" && selectedType != null ? "Edit Type" : value === "4" ? "New Type" :
-                                                value === "5" && selectedUser != null ? "Edit User" : value === "5" ? "New User" :
-                                                    value === "6" && selectedInterest != null ? "Edit Interest" : "New Interest"
-                        }</Typography>
-                    </Button>
+                    {value !== "0" && value !== "1" ? (
+                        <Button onClick={handleClickOpen} disabled={!user.emailVerified}>
+                            <AddRoundedIcon />
+                            <Typography>{
+                                value === "2" && selectedType != null ? "Edit Type" : value === "2" ? "New Type" :
+                                    value === "3" && selectedUser != null ? "Edit User" : value === "3" ? "New User" :
+                                        value === "4" && selectedInterest != null ? "Edit Interest" : "New Interest"
+                            }</Typography>
+                        </Button>
+                    )
+                        : null
+                    }
                 </Box>
                 <Box>
                     <TabPanel value="0" tabIndex={0} sx={{ height: "750px", overflowY: "auto", boxSizing: "border-box" }}>
                         <GeoTab></GeoTab>
                     </TabPanel>
-                    <TabPanel value="3" tabIndex={0} sx={{ height: "750px", overflowY: "auto", boxSizing: "border-box" }}>
+                    <TabPanel value="1" tabIndex={0} sx={{ height: "750px", overflowY: "auto", boxSizing: "border-box" }}>
                         <PlaceTable ></PlaceTable>
                     </TabPanel>
-                    <TabPanel value="4" tabIndex={0} sx={{ height: "750px", overflowY: "auto", boxSizing: "border-box" }}>
+                    <TabPanel value="2" tabIndex={0} sx={{ height: "750px", overflowY: "auto", boxSizing: "border-box" }}>
                         <TypeTable types={types} currentType={selectedType} selectType={setSelectedType} deleteType={handleDelete}></TypeTable>
                     </TabPanel>
-                    <TabPanel value="4" tabIndex={0} sx={{ height: "750px", overflowY: "auto", boxSizing: "border-box" }}>
+                    <TabPanel value="3" tabIndex={0} sx={{ height: "750px", overflowY: "auto", boxSizing: "border-box" }}>
                         <Typography>Users</Typography>
                     </TabPanel>
-                    <TabPanel value="5" tabIndex={0} sx={{ height: "750px", overflowY: "auto", boxSizing: "border-box" }}>
+                    <TabPanel value="4" tabIndex={0} sx={{ height: "750px", overflowY: "auto", boxSizing: "border-box" }}>
                         <InterestTable interests={interests} currentInterest={selectedInterest} selectInterest={setSelectedInterst} deleteInterest={handleDelete}></InterestTable>
                     </TabPanel>
                 </Box>
@@ -152,7 +149,7 @@ export default function AdminDashboard() {
             <CreateCountryDialog open={CountryOpen} onClose={handleClose} onCountryCreated={handleCreated} country={selectedCountry} />
             <CreateTypeDialog open={TypeOpen} onClose={handleClose} onTypeCreate={handleCreated} type={selectedType} />
             <CreateInterestDialog open={InterestOpen} onClose={handleClose} onInterestCreate={handleCreated} interest={selectedInterest} />
-            
+
         </Box>
     );
 }

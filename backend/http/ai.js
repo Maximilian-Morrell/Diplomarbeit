@@ -15,11 +15,12 @@ router.get("/request", AuthMiddleware, async (req, res) => {
 })
 
 router.post("/generate-trip", async (req, res) => {
-    res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
-    res.setHeader("Transfer-Encoding", "chunked");
-    res.setHeader("Cache-Control", "no-cache");
+    // res.setHeader("Content-Type", "application/x-ndjson; charset=utf-8");
+    // res.setHeader("Transfer-Encoding", "chunked");
+    // res.setHeader("Cache-Control", "no-cache");
 
-    await GenerateTrip(req.body, res);
+    const result = await GenerateTrip(req.body);
+    res.json(result);
 });
 
 

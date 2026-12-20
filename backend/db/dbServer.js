@@ -211,6 +211,39 @@ export async function CheckDB() {
                 ON DELETE SET NULL
             )`)
 
+        await con.query(`
+                CREATE TABLE IF NOT EXISTS trip_requests (
+                    id int AUTO_INCREMENT PRIMARY KEY NOT NULL,
+                    user_id int NOT NULL,
+                    city_id int NOT NULL,
+                    arrival datetime NOT NULL,
+                    depature datetime NOT NULL,
+                    number_of_adults int NOT NULL,
+                    number_of_teens int NOT NULL,
+                    number_of_children int NOT NULL,
+                    additional_remarks text,
+                    created_at datetime DEFAULT CURRENT_TIMESTAMP,
+                    updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+                    FOREIGN KEY (city_id) REFERENCES cities(id) ON DELETE CASCADE
+                )`)
+
+        await con.query(`
+                CREATE TABLE IF NOT EXISTS trip_request_types (
+                    trip_request_id int NOT NULL,
+                    type_id int NOT NULL,
+                    FOREIGN KEY (trip_request_id) REFERENCES trip_requests(id) ON DELETE CASCADE,
+                    FOREIGN KEY (type_id) REFERENCES types(id) ON DELETE CASCADE
+                )`)
+
+        await con.query(`
+                CREATE TABLE IF NOT EXISTS trip_request_interests (
+                    trip_request_id int NOT NULL,
+                    interest_id int NOT NULL,
+                    FOREIGN KEY (trip_request_id) REFERENCES trip_requests(id) ON DELETE CASCADE,
+                    FOREIGN KEY (interest_id) REFERENCES interests(id) ON DELETE CASCADE
+                )`)
+
         con.release();
     } catch (err) {
         console.log(err)
@@ -615,6 +648,214 @@ export async function GetPermissionsByUserId(userId) {
         return permissions;
     } catch (err) {
         console.log(err)
+        if (conn) conn.release();
+        return null;
+    }
+}
+
+export async function GetTripRequestsByUserId(userId) {
+    var conn;
+
+    try {
+        conn = await pool.getConnection();
+
+        const tripRequests = await conn.query('SELECT * FROM trip_requests WHERE user_id = ?', [userId]);
+        for (const tripRequest of tripRequests) {
+            const typeIDs = await conn.query('SELECT type_id FROM trip_request_types WHERE trip_request_id = ?', [tripRequest.id]);
+            const types = [];
+            for (const typeID of typeIDs) {
+                const type = await conn.query('SELECT * from types WHERE id = ? ', [typeID.type_id]);
+                console.log(type[0])
+                types.push(type[0]);
+            }
+            tripRequest.types = types;
+            const interestIDs = await conn.query('SELECT interest_id FROM trip_request_interests WHERE trip_request_id = ?', [tripRequest.id]);
+            const interests = [];
+            console.log("testing")
+            for (const interestID of interestIDs) {
+                const interest = await conn.query('SELECT * FROM interests WHERE id = ?', [interestID.interest_id]);
+                console.log(interest[0])
+                interests.push(interest[0]);
+            }
+            tripRequest.interests = interests;
+        }
+
+        conn.release();
+        return tripRequests;
+    } catch (err) {
+        console.error(err);
+        if (conn) conn.release();
+        return null;
+    }
+}
+
+export async function GetTripRequestById(id) {
+    var conn;
+
+    try {
+        conn = await pool.getConnection();
+
+        const tripRequest = await conn.query('SELECT * FROM trip_requests WHERE id = ?', [id]);
+        const typeIDs = await conn.query('SELECT type_id FROM trip_request_types WHERE trip_request_id = ?', [tripRequest.id]);
+        const types = [];
+        for (const typeID of typeIDs) {
+            const type = await conn.query('SELECT * from types WHERE id = ? ', [typeID]);
+            types.push(type);
+        }
+        tripRequest.types = types;
+        const interestIDs = await conn.query('SELECT interest_id FROM trip_request_interests WHERE trip_request_id = ?', [tripRequest.id]);
+        const interests = [];
+        console.log("testing")
+        for (const interestID of interestIDs) {
+            const interest = await conn.query('SELECT * FROM interests WHERE id = ?', [interestID]);
+            console.log(interest)
+            interests.push(interest);
+        }
+        tripRequest.interests = interests;
+
+        conn.release();
+        return tripRequest
+    } catch (err) {
+        console.error(err);
+        if (conn) conn.release();
+        return null;
+    }
+}
+
+export async function AddTripRequest(userId, tripRequest) {
+    var conn;
+    console.log(tripRequest)
+
+    try {
+        const arrivalDate = new Date(tripRequest.arrival);
+
+        const sqlArrivalDate = arrivalDate.toISOString()
+            .slice(0, 23)
+            .replace("T", " ")
+            .replace("Z", "");
+
+        const depatureDate = new Date(tripRequest.depature);
+
+        const sqlDepatureDate = depatureDate.toISOString()
+            .slice(0, 23)
+            .replace("T", " ")
+            .replace("Z", "");
+
+        conn = await pool.getConnection();
+        const result = await conn.query('INSERT INTO trip_requests (user_id, city_id, arrival, depature, number_of_adults, number_of_teens, number_of_children, additional_remarks) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [userId, tripRequest.city, sqlArrivalDate, sqlDepatureDate, tripRequest.adults, tripRequest.teens, tripRequest.children, tripRequest.remarks]);
+        for (const interest of tripRequest.interests) {
+            const result1 = await conn.query('INSERT INTO trip_request_interests (trip_request_id, interest_id) VALUES(?, ?)', [result.insertId, interest])
+        }
+        for (const type of tripRequest.types) {
+            const result1 = await conn.query('INSERT INTO trip_request_types (trip_request_id, type_id) VALUES (?, ?)', [result.insertId, type])
+        }
+
+        conn.release();
+        return result;
+    } catch (err) {
+        console.error(err);
+        if (conn) conn.release();
+        return null;
+    }
+}
+
+export async function UpdateTripRequest(tripRequest) {
+    var conn;
+
+    try {
+        conn = await pool.getConnection();
+
+        const arrivalDate = new Date(tripRequest.arrival);
+
+        const sqlArrivalDate = arrivalDate.toISOString()
+            .slice(0, 23)
+            .replace("T", " ")
+            .replace("Z", "");
+
+        const depatureDate = new Date(tripRequest.depature);
+
+        const sqlDepatureDate = depatureDate.toISOString()
+            .slice(0, 23)
+            .replace("T", " ")
+            .replace("Z", "");
+
+        const result = await conn.query('UPDATE trip_requests SET city_id = ?, arrival = ?, depature = ?, number_of_adults = ?, number_of_teens = ?, number_of_children = ?, additional_remarks = ? WHERE id = ?', [tripRequest.city, sqlArrivalDate, sqlDepatureDate, tripRequest.adults, tripRequest.teens, tripRequest.children, tripRequest.remarks, tripRequest.id])
+        const saved_interests = await conn.query('SELECT interest_id FROM trip_request_interests WHERE trip_request_id = ?', [tripRequest.id]);
+
+        const savedInterestIds = saved_interests.map(i => i.interest_id);
+
+        // Insert new interests
+        for (const interest of tripRequest.interests) {
+            if (!savedInterestIds.includes(interest)) {
+                await conn.query(
+                    'INSERT INTO trip_request_interests (trip_request_id, interest_id) VALUES (?, ?)',
+                    [tripRequest.id, interest]
+                );
+            }
+        }
+
+        // Delete removed interests
+        for (const interest of savedInterestIds) {
+            if (!tripRequest.interests.includes(interest)) {
+                await conn.query(
+                    'DELETE FROM trip_request_interests WHERE trip_request_id = ? AND interest_id = ?',
+                    [tripRequest.id, interest]
+                );
+            }
+        }
+
+
+        // Types
+        const saved_types = await conn.query(
+            'SELECT type_id FROM trip_request_types WHERE trip_request_id = ?',
+            [tripRequest.id]
+        );
+
+        const savedTypeIds = saved_types.map(t => t.type_id);
+
+        // Insert new types
+        for (const type of tripRequest.types) {
+            if (!savedTypeIds.includes(type)) {
+                await conn.query(
+                    'INSERT INTO trip_request_types (trip_request_id, type_id) VALUES (?, ?)',
+                    [tripRequest.id, type]
+                );
+            }
+        }
+
+        // Delete removed types
+        for (const type of savedTypeIds) {
+            if (!tripRequest.types.includes(type)) {
+                await conn.query(
+                    'DELETE FROM trip_request_types WHERE trip_request_id = ? AND type_id = ?',
+                    [tripRequest.id, type]
+                );
+            }
+        }
+
+        conn.release();
+
+        return result;
+    } catch (err) {
+        console.error(err);
+        if (conn) conn.release();
+        return null;
+    }
+}
+
+export async function DeleteTripRequest(tripRequest) {
+    var conn;
+
+    try {
+        conn = await pool.getConnection();
+
+        const result = await conn.query('DELETE FROM trip_requests WHERE id = ?', [tripRequest.id]);
+
+        conn.release();
+
+        return result;
+    } catch (err) {
+        console.error(err);
         if (conn) conn.release();
         return null;
     }

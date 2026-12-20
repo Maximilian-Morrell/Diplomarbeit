@@ -78,6 +78,16 @@ export async function getCities() {
     }
 }
 
+export async function getCity(id) {
+    try {
+        const response = await fetch('/api/get/city?id=' + id);
+        return response.json();
+    } catch (error) {
+        console.error('Error fetching cities:', error);
+        throw error;
+    }
+}
+
 export async function getCitiesByRegion(id) {
     try {
         const response = await fetch('/api/get/cities/region?id=' + id);
@@ -671,7 +681,7 @@ export async function getPlaceMapForAdmin(place) {
 }
 
 export async function LoadPlacesFromOpenStreetMap(cityId, categories, offset) {
-    
+
     try {
         const places = await fetch(`/api/Geo/LoadPlaces?cityID=${cityId}`, {
             method: "post",
@@ -687,7 +697,7 @@ export async function LoadPlacesFromOpenStreetMap(cityId, categories, offset) {
         });
         const placeData = await places.json();
         console.log(placeData.places)
-        return {places: placeData.places, nextOffset: placeData.nextOffset, hasMore: placeData.hasMore};
+        return { places: placeData.places, nextOffset: placeData.nextOffset, hasMore: placeData.hasMore };
     } catch (err) {
         console.error(err);
         throw err;
@@ -747,92 +757,76 @@ export async function AutoComplete(type, searchQuery) {
     }
 }
 
-export const generateTrip = async (tripData, onThinking, onResult) => {
-    const response = await fetch(`/api/ai/generate-trip`, {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            // Include your existing authorization header here if required
-        },
-        body: JSON.stringify(tripData),
-    });
-
-    if (!response.ok) {
-        throw new Error(`AI generation failed: ${response.status}`);
-    }
-
-    if (!response.body) {
-        throw new Error("Streaming is not supported by this response.");
-    }
-
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-
-    let buffer = "";
-    let finalResult = "";
-
+export const generateTrip = async (tripData) => {
     try {
-        while (true) {
-            const { done, value } = await reader.read();
+        const response = await fetch(`/api/ai/generate-trip`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+            body: JSON.stringify(tripData),
+        });
 
-            buffer += decoder.decode(value || new Uint8Array(), {
-                stream: !done
+        const result = await response.json();
+        console.log(result);
+    } catch (err) {
+        console.error(err);
+    }
+
+
+};
+
+export async function getTripRequests() {
+    try {
+        const response = await fetch(`/api/Get/tripRequests`, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+        });
+
+        const result = await response.json();
+        return result;
+    } catch (err) {
+        console.error(err);
+    }
+
+
+};
+
+export async function SaveTripRequest(tripRequest) {
+    try {
+        if (tripRequest.id) {
+            const response = await fetch('/api/put/tripRequest', {
+                method: "put",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+                body: JSON.stringify(tripRequest),
             });
 
-            const lines = buffer.split("\n");
-            buffer = lines.pop() || "";
-
-            for (const line of lines) {
-                if (!line.trim()) continue;
-
-                const data = JSON.parse(line);
-
-                switch (data.type) {
-                    case "thinking":
-                        onThinking?.(data.content);
-                        break;
-
-                    case "result":
-                        finalResult = data.content;
-                        break;
-
-                    case "error":
-                        throw new Error(data.content);
-                }
-            }
-
-            if (done) break;
+            const result = await response.json();
+            console.log(result);
         }
+        else {
+            const response = await fetch('/api/post/tripRequest', {
+                method: "post",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+                body: JSON.stringify(tripRequest),
+            });
 
-        // Process any remaining data in the buffer
-        if (buffer.trim()) {
-            const data = JSON.parse(buffer);
-
-            switch (data.type) {
-                case "thinking":
-                    onThinking?.(data.content);
-                    break;
-
-                case "result":
-                    finalResult = data.content;
-                    break;
-
-                case "error":
-                    throw new Error(data.content);
-            }
+            const result = await response.json();
+            console.log(result);
         }
-
-        if (!finalResult) {
-            throw new Error("AI did not return a final result.");
-        }
-
-        onResult?.(finalResult);
-
-        return finalResult;
-
-    } finally {
-        reader.releaseLock();
+    } catch (err) {
+        console.error(err);
     }
-};
+}
 
 

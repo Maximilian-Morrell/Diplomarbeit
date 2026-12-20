@@ -14,7 +14,7 @@ import CT_Two from "./CTPages/CT_Travellers";
 import CT_One from "./CTPages/CT_City";
 import CT_Three from "./CTPages/CT_Dates";
 import CT_Four from "./CTPages/CT_Types";
-import { getCities, getIntersts, getTypes } from "../../API/ApiClient";
+import { generateTrip, getCities, getIntersts, getTypes } from "../../API/ApiClient";
 import CT_City from "./CTPages/CT_City";
 import CT_Travellers from "./CTPages/CT_Travellers";
 import CT_Dates from "./CTPages/CT_Dates";
@@ -30,7 +30,7 @@ const steps = ['Select a City', "Travellers", "Dates", 'Trip Types', 'Activity T
 
 export default function CreateTrip(props) {
 
-    const { onClose, selectedValue, open } = props;
+    const { onClose, selectedValue, open, tripRequest, setActiveTripRequest } = props;
 
     const handleClose = () => {
         onClose(selectedValue);
@@ -42,6 +42,7 @@ export default function CreateTrip(props) {
 
     const [activeStep, setActiveStep] = React.useState(0);
     const [skipped, setSkipped] = React.useState(new Set());
+
 
     const isStepOptional = React.useCallback((step) => {
         return step === 5 || step === 4;
@@ -65,9 +66,32 @@ export default function CreateTrip(props) {
         setSkipped(newSkipped);
     };
 
-    const handleGenerate = () => {
-        // Your custom logic here
-        console.log("Generate!");
+    const handleGenerate = async () => {
+        try {
+            // Your custom logic here
+            const tripData = {
+                city: cities[selectedCity],
+                numberOfAdults: numberOfAdults,
+                numberOfTeens: numberOfTeens,
+                numberOfChildren: numberOfChildren,
+                arrivalAtDestination: arrivalDate,
+                depatureFromDestination: depatureDate,
+                types: selectedTypes.map(id => ({
+                    name: types.find(type => type.id === id)?.name,
+                    description: types.find(type => type.id === id)?.description
+                })),
+                interests: selectedActivites.map(id => ({
+                    name: activites.find(type => type.id === id)?.name,
+                    description: activites.find(type => type.id === id)?.name
+                })),
+                remarks: remarks
+            }
+
+            await generateTrip(tripData);
+        } catch (err) {
+            console.error("Error generating trip:", err);
+        }
+
     };
 
     const handleBack = () => {
@@ -111,6 +135,7 @@ export default function CreateTrip(props) {
 
     const [types, setTypes] = React.useState([])
     const [selectedTypes, setSelectedTypes] = React.useState([])
+    const [isOld, setIsOld] = React.useState(false);
 
     const [activites, setActivities] = React.useState([]);
     const [selectedActivites, setSelectedActivites] = React.useState([])
@@ -137,6 +162,45 @@ export default function CreateTrip(props) {
         loadTypes();
         loadActivites();
     }, [])
+
+    React.useEffect(() => {
+        if (tripRequest != null) {
+            console.log(tripRequest)
+            setIsOld(true);
+            setArrivalDate(dayjs(tripRequest.arrival))
+            setDepatureDate(dayjs(tripRequest.depature))
+            const ci = cities.findIndex(c => c.id == tripRequest.city_id);
+            setSelectedCity(ci)
+            const ai = [];
+            for(const interest of tripRequest.interests) {
+                ai.push(interest.id)
+            }
+            setSelectedActivites(ai)
+            const ti = [];
+            for(const type of tripRequest.types) {
+                ti.push(type.id)
+            }
+            setSelectedTypes(ti);
+            setRemarks(tripRequest.additional_remarks);
+            changeNumberOfAdults(tripRequest.number_of_adults);
+            changeNumberOfTeens(tripRequest.number_of_teens);
+            changeNumberOfChildren(tripRequest.number_of_children);
+            setActiveStep(6)
+        }
+        else {
+            setIsOld(false)
+            setArrivalDate(dayjs());
+            setDepatureDate(dayjs().add(1, "day"))
+            setSelectedCity(-1);
+            setSelectedActivites([]);
+            setSelectedTypes([]);
+            changeNumberOfAdults(1);
+            changeNumberOfTeens(0);
+            changeNumberOfChildren(0);
+            setRemarks("");
+            setActiveStep(0)
+        }
+    }, [tripRequest])
 
     return (
         <Dialog
@@ -284,6 +348,8 @@ export default function CreateTrip(props) {
                                     activities={activites}
                                     selectedActivites={selectedActivites}
                                     remarks={remarks}
+                                    isOld={isOld}
+                                    tripRequestID={tripRequest?.id}
                                 />
 
                             ) : (

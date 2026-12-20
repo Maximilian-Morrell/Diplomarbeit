@@ -12,10 +12,31 @@ import ChecklistRoundedIcon from '@mui/icons-material/ChecklistRounded';
 import AttractionsRoundedIcon from '@mui/icons-material/AttractionsRounded';
 import AddCommentRoundedIcon from '@mui/icons-material/AddCommentRounded';
 import dayjs from 'dayjs';
+import { SaveTripRequest } from "../../../API/ApiClient";
 
 export default function CT_Finalise(props) {
 
-    const { city, numberOfAdults, numberOfTeens, numberOfChildren, depatureDate, arrivalDate, selectedTypes, types, selectedActivites, activities, remarks } = props;
+    const { city, numberOfAdults, numberOfTeens, numberOfChildren, depatureDate, arrivalDate, selectedTypes, types, selectedActivites, activities, remarks, isOld, tripRequestID } = props;
+
+    const saveTripRequest = async () => {
+        console.log(props);
+        const tripRequest = {
+            id: tripRequestID || null,
+            city: city.id,
+            arrival: arrivalDate,
+            depature: depatureDate,
+            adults: numberOfAdults,
+            teens: numberOfTeens,
+            children: numberOfChildren,
+            remarks: remarks,
+            types: selectedTypes,
+            interests: selectedActivites
+        }
+
+        console.log(tripRequest)
+        
+        await SaveTripRequest(tripRequest);
+    }
 
     console.log(activities)
 
@@ -113,7 +134,7 @@ export default function CT_Finalise(props) {
                         </Box>
                     </Box>
                 </Box>
-                <Button variant="contained" sx={{ m: 1 }}>Save Plans</Button>
+                <Button onClick={saveTripRequest} variant="contained" sx={{ m: 1 }}>{isOld ? "Update" : "Save"}</Button>
             </Box>
         </Box>
     )
