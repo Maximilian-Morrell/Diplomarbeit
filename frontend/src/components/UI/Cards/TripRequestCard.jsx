@@ -12,8 +12,11 @@ import Divider from '@mui/material/Divider';
 import CardActionArea from '@mui/material/CardActionArea';
 import { useAuth } from '../../../AuthContext';
 import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
+import { Icon } from '@mui/material';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { DeleteTripRequest } from '../../../API/apiClient';
 
-export default function TripRequestCard({ tripRequest, onClick, selected }) {
+export default function TripRequestCard({ tripRequest, onClick, selected, handleChange }) {
 
     const depDate = new Date(tripRequest.depature);
     const formDepDate = depDate.toLocaleDateString('de-AT', {
@@ -33,6 +36,11 @@ export default function TripRequestCard({ tripRequest, onClick, selected }) {
     const month = depDate.toLocaleDateString('de-AT', {
         month: 'long'
     })
+
+    const handleDelete = async () => {
+        await DeleteTripRequest(tripRequest.id)
+        handleChange()
+    }
 
     return (
         <Card sx={{ width: 500, m: 0.1, display: 'flex', flexDirection: "column" }} variant='elevation'>
@@ -82,6 +90,7 @@ export default function TripRequestCard({ tripRequest, onClick, selected }) {
 
                 </CardContent>
             </CardActionArea>
+            <Button color='error' variant='contained' onClick={() => handleDelete()}><DeleteIcon></DeleteIcon> Delete</Button>
         </Card>
     )
 }

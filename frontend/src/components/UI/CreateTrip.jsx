@@ -30,7 +30,7 @@ const steps = ['Select a City', "Travellers", "Dates", 'Trip Types', 'Activity T
 
 export default function CreateTrip(props) {
 
-    const { onClose, selectedValue, open, tripRequest, setActiveTripRequest } = props;
+    const { onClose, selectedValue, open, tripRequest, setActiveTripRequest, saveTrip } = props;
 
     const handleClose = () => {
         onClose(selectedValue);
@@ -42,6 +42,8 @@ export default function CreateTrip(props) {
 
     const [activeStep, setActiveStep] = React.useState(0);
     const [skipped, setSkipped] = React.useState(new Set());
+    const [tripData, setTripData] = React.useState(null);
+    const [tripReqID, setTripReqID] = React.useState(tripRequest?.id)
 
 
     const isStepOptional = React.useCallback((step) => {
@@ -53,8 +55,8 @@ export default function CreateTrip(props) {
     };
 
     const handleNext = () => {
-        if (activeStep === 6) {
-            handleGenerate();
+        if (activeStep === steps.length - 1) {
+            console.log("Save")
         }
         let newSkipped = skipped;
         if (isStepSkipped(activeStep)) {
@@ -64,34 +66,6 @@ export default function CreateTrip(props) {
 
         setActiveStep((prevActiveStep) => prevActiveStep + 1);
         setSkipped(newSkipped);
-    };
-
-    const handleGenerate = async () => {
-        try {
-            // Your custom logic here
-            const tripData = {
-                city: cities[selectedCity],
-                numberOfAdults: numberOfAdults,
-                numberOfTeens: numberOfTeens,
-                numberOfChildren: numberOfChildren,
-                arrivalAtDestination: arrivalDate,
-                depatureFromDestination: depatureDate,
-                types: selectedTypes.map(id => ({
-                    name: types.find(type => type.id === id)?.name,
-                    description: types.find(type => type.id === id)?.description
-                })),
-                interests: selectedActivites.map(id => ({
-                    name: activites.find(type => type.id === id)?.name,
-                    description: activites.find(type => type.id === id)?.name
-                })),
-                remarks: remarks
-            }
-
-            await generateTrip(tripData);
-        } catch (err) {
-            console.error("Error generating trip:", err);
-        }
-
     };
 
     const handleBack = () => {
@@ -349,7 +323,9 @@ export default function CreateTrip(props) {
                                     selectedActivites={selectedActivites}
                                     remarks={remarks}
                                     isOld={isOld}
-                                    tripRequestID={tripRequest?.id}
+                                    tripRequestID={tripReqID}
+                                    setTripReqID={setTripReqID}
+                                    saveTrip={saveTrip}
                                 />
 
                             ) : (
@@ -371,6 +347,7 @@ export default function CreateTrip(props) {
                                         })),
                                         remarks: remarks
                                     }}
+                                    setTripData={setTripData}
                                 />
                             )}
                         </Box>
@@ -407,7 +384,9 @@ export default function CreateTrip(props) {
 
                             <Button onClick={handleNext}>
                                 {activeStep === 6
-                                    ? 'Generate'
+                                    ? 'Generate' 
+                                    : activeStep === steps.length -1 
+                                    ? 'Save Generated Trip'
                                     : activeStep === steps.length
                                         ? 'Finish'
                                         : "Next"}

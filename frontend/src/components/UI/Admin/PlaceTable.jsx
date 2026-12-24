@@ -436,6 +436,7 @@ export default function PlaceTable() {
     const loadFromOSM = async (event, itemId = "", isSelected) => {
         const cityId = lastSelectedItem[0];
         const cat = PlaceTypes[lastSelectedItem[1] - 1].geoapify_category;
+        const catID = PlaceTypes[lastSelectedItem[1] - 1].id
 
         const storageKey = `osmOffset_${cityId}_${cat}`;
         const offset = Number(localStorage.getItem(storageKey)) || 0;
@@ -446,15 +447,13 @@ export default function PlaceTable() {
             localStorage.setItem(storageKey, result.nextOffset);
             console.log(result.places[0].places)
 
-            // Automatically update frontend list
-            const placeList = result.places[0].places;
-            const filteredPlaces = placeList.filter(
-                place => place.category_id === Number(lastSelectedItem[1])
-            );
-            setPlaces(filteredPlaces);
-            setMarkerPlaces(filteredPlaces)
+            const test = await getPlacesByCityAndCategory(cityId, catID);
+            setPlaces(test);
+
+            setMarkerPlaces(test)
 
             console.log("Loaded places:", result.places);
+
 
         } catch (err) {
             console.error(err);

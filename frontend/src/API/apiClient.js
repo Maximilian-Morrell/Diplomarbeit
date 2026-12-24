@@ -770,6 +770,7 @@ export const generateTrip = async (tripData) => {
 
         const result = await response.json();
         console.log(result);
+        return result;
     } catch (err) {
         console.error(err);
     }
@@ -823,8 +824,26 @@ export async function SaveTripRequest(tripRequest) {
 
             const result = await response.json();
             console.log(result);
+            return result;
         }
     } catch (err) {
+        console.error(err);
+    }
+}
+
+export async function DeleteTripRequest(id) {
+    try {
+        const response = await fetch("/api/delete/tripRequest", {
+             method: "DELETE",
+             headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${localStorage.getItem("token")}`,
+                },
+            body: JSON.stringify({id})
+        })
+
+        return response;
+    } catch(err) {
         console.error(err);
     }
 }

@@ -1,5 +1,5 @@
 import { Box, Button, ButtonGroup, CircularProgress, Divider, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
-import { AddNewCity, AddNewCountry, AddNewRegion, DeleteCity, DeleteCountry, DeleteRegion, getCities, getCitiesByRegion, getCountries, getRegionsByCountry, UpdateCity, UpdateCountry, UpdateRegion } from "../../../API/ApiClient";
+import { AddNewCity, AddNewCountry, AddNewRegion, DeleteCity, DeleteCountry, DeleteRegion, getCities, getCitiesByRegion, getCountries, getRegionsByCountry, UpdateCity, UpdateCountry, UpdateRegion, uploadFile } from "../../../API/ApiClient";
 import { RichTreeView, TreeItemCheckbox, TreeItemIconContainer, useRichTreeViewApiRef, useTreeItem, useTreeItemModel } from "@mui/x-tree-view";
 import { TreeItemIcon } from '@mui/x-tree-view/TreeItemIcon';
 import { TreeItemDragAndDropOverlay } from '@mui/x-tree-view/TreeItemDragAndDropOverlay';
@@ -383,7 +383,8 @@ export default function GeoTab(props) {
                 const cities = await UpdateCity(selectedItem.id, formData.name, formData.type, parentRegionID, formData.description, formData.permission);
 
                 if (selectedFile != null) {
-                    uploadFile("city", city.id, selectedFile)
+                    uploadFile("city", selectedItem.id, selectedFile)
+                    console.log("Uploading Picture")
                 }
                 console.log(cities)
                 if (!cities) return;

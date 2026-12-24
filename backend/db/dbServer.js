@@ -751,7 +751,10 @@ export async function AddTripRequest(userId, tripRequest) {
         }
 
         conn.release();
-        return result;
+        console.log(result.insertId)
+        const trip = await GetTripRequestById(result.insertId);
+        console.log(trip)
+        return trip[0];
     } catch (err) {
         console.error(err);
         if (conn) conn.release();
@@ -843,13 +846,13 @@ export async function UpdateTripRequest(tripRequest) {
     }
 }
 
-export async function DeleteTripRequest(tripRequest) {
+export async function DeleteTripRequest(id) {
     var conn;
 
     try {
         conn = await pool.getConnection();
 
-        const result = await conn.query('DELETE FROM trip_requests WHERE id = ?', [tripRequest.id]);
+        const result = await conn.query('DELETE FROM trip_requests WHERE id = ?', [id]);
 
         conn.release();
 
@@ -1444,6 +1447,25 @@ export async function GetPlaces() {
 
         conn.release();
         return result;
+    } catch (err) {
+        console.log(err)
+        if (conn) conn.release();
+        return null;
+    }
+
+    return null;
+}
+
+export async function GetPlace(id) {
+    var conn;
+
+    try {
+        conn = await pool.getConnection();
+
+        const result = await conn.query(`SELECT * FROM places WHERE id = ?`, [id]);
+        const place = result[0]
+        conn.release();
+        return place;
     } catch (err) {
         console.log(err)
         if (conn) conn.release();

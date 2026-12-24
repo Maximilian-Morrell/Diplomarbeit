@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { Ollama } from "ollama";
 
 import { Agent, setGlobalDispatcher } from "undici";
-import { GetCountry, GetPlacesByCity, GetRegion } from "../db/dbServer.js";
+import { GetCountry, GetGeoCategoryByID, GetPlace, GetPlacesByCity, GetRegion } from "../db/dbServer.js";
 
 setGlobalDispatcher(new Agent({
     headersTimeout: 60 * 60 * 1000,
@@ -40,8 +40,8 @@ export const GenerateTrip = async (tripData) => {
             },
             NumberOfAdults: tripData.numberOfAdults,
             NumberOfTeens: tripData.numberOfTeens,
-            arrival: tripData.depatureFromDestination,
-            depature: tripData.arrivalAtDestination,
+            arrival: tripData.arrivalAtDestination,
+            depature: tripData.depatureFromDestination,
             Types: tripData.types,
             Interests: tripData.interests,
             Activities: activities.map((activity) => ({
@@ -61,6 +61,8 @@ export const GenerateTrip = async (tripData) => {
         const ollama = new Ollama({ host: OLLAMA_BASE_URL });
 
         const prompt = JSON.stringify({ fullTripData });
+
+        console.log(fullTripData.Activities)
 
         const response = await ollama.chat({
             format: {
@@ -125,7 +127,7 @@ export const GenerateTrip = async (tripData) => {
             },
             temperature: 0.1,
             model: OLLAMA_MODEL,
-            think: false,
+            think: true,
             stream: false,
             messages: [{
                 role: "system",
@@ -140,12 +142,23 @@ export const GenerateTrip = async (tripData) => {
             keep_alive: "3h",
         });
 
+        const result = JSON.parse(response.message.content)
+        console.log(result)
 
-        console.log(response);
-        const result = JSON.parse(response)
-        console.log(result.AIResult)
+        for(var day of result.AIResult.days) {
+            console.log(day)
+            for(var activity of day.activities) {
 
-        //return { message: "Trip generated successfully", tripData: fullTripData, aiResponse: response };
+                const place = await GetPlace(activity.activity_id);
+                
+                const cat = await GetGeoCategoryByID(place.category_id);
+
+                activity.name = place.name;
+                activity.type = cat.name;
+            }
+        }
+
+        return { message: "Trip generated successfully", tripData: fullTripData, aiResponse: result };
     } catch (err) {
         console.error("Error generating trip:", err);
         throw err;

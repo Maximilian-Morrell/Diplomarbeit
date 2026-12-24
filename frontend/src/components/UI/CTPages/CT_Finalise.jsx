@@ -2,7 +2,7 @@ import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import AssignmentTurnedInRoundedIcon from '@mui/icons-material/AssignmentTurnedInRounded';
 import CityCard from "../Cards/CityCard";
-import { Avatar, Button, Card, Divider, Paper } from "@mui/material";
+import { Avatar, Button, Card, Divider, Paper, Snackbar } from "@mui/material";
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded';
 import { blue, green } from "@mui/material/colors";
 import FlightTakeoffRoundedIcon from '@mui/icons-material/FlightTakeoffRounded';
@@ -13,10 +13,12 @@ import AttractionsRoundedIcon from '@mui/icons-material/AttractionsRounded';
 import AddCommentRoundedIcon from '@mui/icons-material/AddCommentRounded';
 import dayjs from 'dayjs';
 import { SaveTripRequest } from "../../../API/ApiClient";
+import React from "react";
 
 export default function CT_Finalise(props) {
 
-    const { city, numberOfAdults, numberOfTeens, numberOfChildren, depatureDate, arrivalDate, selectedTypes, types, selectedActivites, activities, remarks, isOld, tripRequestID } = props;
+    const { city, numberOfAdults, numberOfTeens, numberOfChildren, depatureDate, arrivalDate, selectedTypes, types, selectedActivites, activities, remarks, isOld, tripRequestID, saveTrip, setTripReqID } = props;
+    const [saved, setSaved] = React.useState(false);
 
     const saveTripRequest = async () => {
         console.log(props);
@@ -32,13 +34,28 @@ export default function CT_Finalise(props) {
             types: selectedTypes,
             interests: selectedActivites
         }
+        
 
         console.log(tripRequest)
         
-        await SaveTripRequest(tripRequest);
+        setSaved(true);
+        const tripReq = await SaveTripRequest(tripRequest);
+        console.log(tripReq)
+        setTripReqID(tripReq.id)
+       
     }
 
     console.log(activities)
+
+    const handleClose = (event, reason) => {
+        setSaved(false);
+        saveTrip()
+    }
+
+    React.useEffect(() => {
+        saveTripRequest();
+        console.log("Test")
+    }, [])
 
     return (
         <Box sx={{ display: "flex", flex: 1, minHeight: 0, overflow: "hidden", gap: 2, padding: 1 }}>
@@ -134,8 +151,9 @@ export default function CT_Finalise(props) {
                         </Box>
                     </Box>
                 </Box>
-                <Button onClick={saveTripRequest} variant="contained" sx={{ m: 1 }}>{isOld ? "Update" : "Save"}</Button>
+                
             </Box>
+            <Snackbar open={saved} autoHideDuration={5000} onClose={handleClose} message="Your Trip Request is saved!"></Snackbar>
         </Box>
     )
 }

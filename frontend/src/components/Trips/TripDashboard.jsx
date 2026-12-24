@@ -26,6 +26,7 @@ export default function TripDashboard() {
     const { user } = useAuth();
     const [tripRequests, setTripRequests] = React.useState([]);
     const [activeTripRequest, setActiveTripRequest] = React.useState(null);
+    const [refreshTrigger, setRefreshTrigger] = React.useState(-100);
 
     const handleChange = (event, newValue) => {
         setValue(newValue);
@@ -66,7 +67,12 @@ export default function TripDashboard() {
 
     React.useEffect(() => {
         RefreshTripRequests();
-    }, [])
+    }, [refreshTrigger])
+
+    const handleDelete = () => {
+        setRefreshTrigger(refreshTrigger + 1)
+    }
+
 
     return (
         <Box >
@@ -97,7 +103,7 @@ export default function TripDashboard() {
                     <TabPanel value="1" tabIndex={0} sx={{ height: '750px', overflowY: 'auto', boxSizing: 'border-box' }}>
                         <List Type={1} >
                             {tripRequests.map(tripRequest => (
-                                <TripRequestCard tripRequest={tripRequest} onClick={() => handleSelectTripRequest(tripRequest)}></TripRequestCard>
+                                <TripRequestCard tripRequest={tripRequest} onClick={() => handleSelectTripRequest(tripRequest)} handleChange={handleDelete}></TripRequestCard>
                             ))}
                         </List>
                     </TabPanel>
@@ -106,7 +112,7 @@ export default function TripDashboard() {
                     </TabPanel>
                 </Box>
             </TabContext>
-            <CreateTrip open={open} onClose={handleClose} tripRequest={activeTripRequest} setActiveTripRequest={setActiveTripRequest}></CreateTrip>
+            <CreateTrip open={open} onClose={handleClose} tripRequest={activeTripRequest} setActiveTripRequest={setActiveTripRequest} saveTrip={handleDelete}></CreateTrip>
         </Box>
     );
 }

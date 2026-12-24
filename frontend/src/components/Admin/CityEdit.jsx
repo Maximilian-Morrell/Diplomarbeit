@@ -17,6 +17,7 @@ export default function CityEdit(props) {
         const loadData = async () => {
             const permissionData = await getPermissions();
             setPermissions(permissionData);
+            setImgData(formData.img)
         }
 
         loadData()
@@ -108,7 +109,7 @@ export default function CityEdit(props) {
                 </>
             </Box>
             <Box sx={{flex: 0.5, minWidth: 0, justifyContent: "center", alignItems: "center", display: "flex"}}>
-                <img src={ formData.img || imgData } style={{
+                <img src={ imgData } style={{
                     maxWidth: "100%",
                     maxHeight: "350px",
                     width: "auto",

@@ -1,6 +1,6 @@
 import express from "express";
 import { AuthMiddleware } from '../middleware/authMiddleware.js';
-import { DeleteCity, DeleteCountry, DeleteInterest, DeleteRegion, DeleteType, hasCityImage } from "../db/dbServer.js";
+import { DeleteCity, DeleteCountry, DeleteInterest, DeleteRegion, DeleteTripRequest, DeleteType, hasCityImage } from "../db/dbServer.js";
 import fs from "fs/promises";
 import path from "path";
 
@@ -94,6 +94,18 @@ router.delete("/place", AuthMiddleware, async (req, res) => {
     } catch (err) {
         console.error(err);
         res.status(500).json({ message: 'Failed to delete place' });
+    }
+})
+
+router.delete("/tripRequest", AuthMiddleware, async(req, res) => {
+    try {
+        const { id } = req.body;
+
+        const result = await DeleteTripRequest(id)
+        res.status(200).json({message: "Success", result: result})
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: 'Failed to delete tripRequest' });
     }
 })
 
