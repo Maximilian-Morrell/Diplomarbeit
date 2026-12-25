@@ -869,3 +869,42 @@ export async function SaveTrip(trip) {
         console.error(err);
     }
 }
+
+
+export async function GetTripsByUser() {
+        try {
+        const response = await fetch(`/api/Get/Trips/Me`, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+        });
+
+        const result = await response.json();
+        console.log("GetTrip")
+        console.log(result);
+        return result;
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+export async function GetTrip(id) {
+        try {
+        const response = await fetch(`/api/Get/Trip?id=` + id, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+        });
+
+        const result = await response.json();
+        console.log("GetTrip")
+        console.log(result);
+        return result;
+    } catch (err) {
+        console.error(err);
+    }
+}

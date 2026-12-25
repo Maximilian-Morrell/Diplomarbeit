@@ -1,5 +1,5 @@
 import express from 'express'
-import { GetCities, GetCountries, GetCountry, GetCity, GetUser, newVerificationEMail, GetPermissions, GetPermission, GetRegions, GetRegionsByCountry, GetUsers, GetRegion, GetTypes, GetTypesByID, GetInterests, GetInterest, GetPlacesForList, GetGeoCategories, GetPlacesByCityAndCategory, GetCitiesByRegion, GetTripRequestsByUserId } from '../db/dbServer.js';
+import { GetCities, GetCountries, GetCountry, GetCity, GetUser, newVerificationEMail, GetPermissions, GetPermission, GetRegions, GetRegionsByCountry, GetUsers, GetRegion, GetTypes, GetTypesByID, GetInterests, GetInterest, GetPlacesForList, GetGeoCategories, GetPlacesByCityAndCategory, GetCitiesByRegion, GetTripRequestsByUserId, GetTripsByTripReqID, GetTripByID } from '../db/dbServer.js';
 import { AuthMiddleware } from '../middleware/authMiddleware.js'
 import path from "path";
 import crypto from "crypto";
@@ -256,6 +256,38 @@ router.get("/Geo/Admin/Map", async (req, res) => {
         res.json({
             url: `/api/uploads/AdminMaps/${filename}`
         });
+    } catch (error) {
+        console.error(error)
+    }
+})
+
+router.get("/Trips/me", AuthMiddleware, async (req, res) => {
+    try {
+        
+        const TripReqs = await GetTripRequestsByUserId(req.user.id);
+        const Trips = [];
+        for(const tripReq of TripReqs) {
+            const trips = await GetTripsByTripReqID(tripReq.id);
+            const city = await GetCity(tripReq.city_id);
+            const TripReq = {
+                tripReq: tripReq,
+                trips: trips,
+                city: city
+            }
+            Trips.push(TripReq)
+        }
+
+        res.json(Trips)
+    } catch (error) {
+        console.error(error)
+    }
+})
+
+router.get("/Trip", AuthMiddleware, async (req, res) => {
+    try {
+        const trip = await GetTripByID(req.query.id);
+        trip.city = await GetCity(trip.tripReq[0].city_id);
+        res.json(trip)
     } catch (error) {
         console.error(error)
     }

@@ -1,6 +1,5 @@
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
-import TripCard from './TripCard';
 import Pagination from '@mui/material/Pagination';
 import * as React from 'react';
 

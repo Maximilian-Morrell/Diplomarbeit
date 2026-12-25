@@ -13,7 +13,7 @@ import CardActionArea from '@mui/material/CardActionArea';
 import { useAuth } from '../../../AuthContext';
 import DeleteRoundedIcon from '@mui/icons-material/DeleteRounded';
 import { Icon } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
+import DeleteForeverRoundedIcon from '@mui/icons-material/DeleteForeverRounded';
 import { DeleteTripRequest } from '../../../API/apiClient';
 
 export default function TripRequestCard({ tripRequest, onClick, selected, handleChange }) {
@@ -90,7 +90,7 @@ export default function TripRequestCard({ tripRequest, onClick, selected, handle
 
                 </CardContent>
             </CardActionArea>
-            <Button color='error' variant='contained' onClick={() => handleDelete()}><DeleteIcon></DeleteIcon> Delete</Button>
+            <Button color='error' variant='contained' onClick={() => handleDelete()}><DeleteForeverRoundedIcon></DeleteForeverRoundedIcon> Delete</Button>
         </Card>
     )
 }

@@ -12,10 +12,11 @@ import Backdrop from '@mui/material/Backdrop';
 import Paper from '@mui/material/Paper';
 import Divider from '@mui/material/Divider';
 import CreateTrip from '../UI/CreateTrip';
-import { getCity, getIntersts, getTripRequests, getUser } from '../../API/ApiClient';
+import { getCity, getIntersts, getTripRequests, GetTripsByUser, getUser } from '../../API/ApiClient';
 import { useAuth } from '../../AuthContext';
 import Tooltip from '@mui/material/Tooltip';
 import TripRequestCard from '../UI/Cards/TripRequestCard';
+import TripCardFinal from '../UI/Cards/TripCardFinal';
 
 
 
@@ -27,6 +28,7 @@ export default function TripDashboard() {
     const [tripRequests, setTripRequests] = React.useState([]);
     const [activeTripRequest, setActiveTripRequest] = React.useState(null);
     const [refreshTrigger, setRefreshTrigger] = React.useState(-100);
+    const [plannedTrips, setPlannedTrips] = React.useState([]);
 
     const handleChange = (event, newValue) => {
         setValue(newValue);
@@ -65,8 +67,14 @@ export default function TripDashboard() {
         console.log(loadedtripRequests)
     }
 
+    const RefreshPlannedTrips = async () => {
+        const Trips = await GetTripsByUser();
+        setPlannedTrips(Trips);
+    }
+
     React.useEffect(() => {
         RefreshTripRequests();
+        RefreshPlannedTrips();
     }, [refreshTrigger])
 
     const handleDelete = () => {
@@ -98,7 +106,23 @@ export default function TripDashboard() {
                 </Box>
                 <Box>
                     <TabPanel value="0" tabIndex={0} sx={{ height: '750px', overflowY: 'auto', boxSizing: 'border-box' }}>
-                        <List Type={0} />
+                        <Box>
+                            {plannedTrips.filter(t => t.trips.length > 0).map(trip => (
+                                <Box elevation={3} sx={{p: 0.5}}>
+                                    <Typography sx={{fontWeight: "bold"}} variant='h2'>{trip.city.name + " "} 
+                                        {new Date(trip.tripReq.depature).toLocaleDateString('de-AT', {
+                                            month: 'long'
+                                        }) + " "} 
+                                        {new Date(trip.tripReq.depature).getFullYear()}
+                                    </Typography>
+                                    <List>
+                                        {trip.trips.map(tripData => (
+                                            <TripCardFinal city={trip.city} TripData={tripData} TripReq={trip.tripReq}></TripCardFinal>
+                                        ))}
+                                    </List>
+                                </Box>
+                            ))}
+                        </Box>
                     </TabPanel>
                     <TabPanel value="1" tabIndex={0} sx={{ height: '750px', overflowY: 'auto', boxSizing: 'border-box' }}>
                         <List Type={1} >

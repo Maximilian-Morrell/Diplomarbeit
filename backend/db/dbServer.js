@@ -1715,6 +1715,75 @@ export async function DeleteTrip(TripID) {
     }
 }
 
-export async function GetTrip(id) {
+export async function GetTripByID(id) {
+    var conn;
 
+    try {
+        conn = await pool.getConnection();
+
+        const tripResult = await conn.query('SELECT * FROM trips WHERE id = ?', [id])
+        const trip = tripResult[0];
+
+        const tripReq = await GetTripRequestById(trip.tripReq_id);
+
+        const TripDayResult = await conn.query('SELECT * FROM tripDays WHERE trip_id = ?', [trip.id]);
+        const days = [];
+        for(const tripDay of TripDayResult) {
+            const tripDayPlaceResult = await conn.query('SELECT * FROM tripDay_Place WHERE tripDay_id = ?', [tripDay.id]);
+            const activities = [];
+            for(const tripDayPlace of tripDayPlaceResult) {
+                const PlaceResult = await conn.query('SELECT * FROM places WHERE id = ?', [tripDayPlace.place_id]);
+                const tripDayPlaceTemp = {
+                    Activity: PlaceResult[0],
+                    Reason: tripDayPlace.reason
+                }
+
+                activities.push(tripDayPlaceTemp)
+            }
+
+            const day = {
+                name: tripDay.name,
+                date: tripDay.date,
+                activities: activities
+            }
+            days.push(day);
+        }
+        const result = {
+            id: id,
+            name: trip.name,
+            description: trip.description,
+            tripReq: tripReq,
+            days: days
+        }
+
+        conn.release();
+        return result;
+    } catch (err) {
+        console.log(err);
+        if (conn) conn.release();
+        return null;
+    }
+}
+
+export async function GetTripsByTripReqID(id) {
+    var conn;
+
+    try {
+        conn = await pool.getConnection();
+
+        const tripResult = await conn.query('SELECT id FROM trips WHERE tripReq_id = ?', [id])
+
+        const trips = [];
+        for(const tripID of tripResult) {
+            const trip = await GetTripByID(tripID.id);
+            trips.push(trip);
+        }
+
+        conn.release();
+        return trips;
+    } catch (err) {
+        console.log(err);
+        if (conn) conn.release();
+        return null;
+    }
 }

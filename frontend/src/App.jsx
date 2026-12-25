@@ -10,6 +10,7 @@ import Admin from "./Pages/Admin";
 import { LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import 'dayjs/locale/de'
+import Trip from "./Pages/Trip";
 
 function App() {
 
@@ -25,7 +26,9 @@ function App() {
             <Route element={<ProtectedRoute requiredPermissions={["User"]}></ProtectedRoute>}>
               <Route path="/trips" element={<Trips></Trips>}></Route>
               <Route path="/account" element={<Account></Account>}></Route>
+              <Route path="/trip" element={<Trip></Trip>}></Route>
             </Route>
+
 
             <Route element={<ProtectedRoute requiredPermissions={["PlacesAdmin", "UserAdmin", "CountryAdmin"]}></ProtectedRoute>}>
               <Route path="/admin" element={<Admin></Admin>}></Route>
