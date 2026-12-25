@@ -834,18 +834,38 @@ export async function SaveTripRequest(tripRequest) {
 export async function DeleteTripRequest(id) {
     try {
         const response = await fetch("/api/delete/tripRequest", {
-             method: "DELETE",
-             headers: {
-                    "Content-Type": "application/json",
-                    Authorization: `Bearer ${localStorage.getItem("token")}`,
-                },
-            body: JSON.stringify({id})
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+            body: JSON.stringify({ id })
         })
 
         return response;
-    } catch(err) {
+    } catch (err) {
         console.error(err);
     }
 }
 
 
+
+export async function SaveTrip(trip) {
+    try {
+        const response = await fetch('/api/post/trip', {
+            method: "post",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+            body: JSON.stringify(trip),
+        });
+
+        const result = await response.json();
+        console.log(result);
+        return result;
+
+    } catch (err) {
+        console.error(err);
+    }
+}

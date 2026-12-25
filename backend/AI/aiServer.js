@@ -64,100 +64,100 @@ export const GenerateTrip = async (tripData) => {
 
         console.log(fullTripData.Activities)
 
-        const response = await ollama.chat({
-            format: {
-                type: 'object',
-                properties: {
-                    AIResult: {
-                        type: 'object',
-                        properties: {
-                            TripName: {
-                                type: 'string'
-                            },
-                            Description: {
-                                type: 'string'
-                            },
-                            days: {
-                                type: 'array',
-                                items: {
-                                    type: 'object',
-                                    properties: {
-                                        date: {
-                                            type: 'string',
-                                            format: 'date'
-                                        },
-                                        name: {
-                                            type: 'string'
-                                        },
-                                        activities: {
-                                            type: 'array',
-                                            items: {
-                                                type: 'object',
-                                                properties: {
-                                                    activity_id: {
-                                                        type: 'integer'
-                                                    },
-                                                    reasonForActivity: {
-                                                        type: 'string'
-                                                    }
-                                                },
-                                                required: [
-                                                    'activity_id',
-                                                    'reasonForActivity'
-                                                ]
-                                            }
-                                        }
-                                    },
-                                    required: [
-                                        'date',
-                                        'name',
-                                        'activities'
-                                    ]
-                                }
-                            }
-                        },
-                        required: [
-                            'TripName',
-                            'Description',
-                            'days'
-                        ]
-                    }
-                },
-                required: ['AIResult']
-            },
-            temperature: 0.1,
-            model: OLLAMA_MODEL,
-            think: true,
-            stream: false,
-            messages: [{
-                role: "system",
-                content: SYSTEM_PROMPT
-            }, {
-                role: "system",
-                content: "Generate a detailed travel itinerary based on the provided trip data. Include daily schedules, recommended activities, dining options, and any relevant tips for travelers. Ensure the itinerary is engaging and informative."
-            }, {
-                role: "user",
-                content: prompt
-            }],
-            keep_alive: "3h",
-        });
+        // const response = await ollama.chat({
+        //     format: {
+        //         type: 'object',
+        //         properties: {
+        //             AIResult: {
+        //                 type: 'object',
+        //                 properties: {
+        //                     TripName: {
+        //                         type: 'string'
+        //                     },
+        //                     Description: {
+        //                         type: 'string'
+        //                     },
+        //                     days: {
+        //                         type: 'array',
+        //                         items: {
+        //                             type: 'object',
+        //                             properties: {
+        //                                 date: {
+        //                                     type: 'string',
+        //                                     format: 'date'
+        //                                 },
+        //                                 name: {
+        //                                     type: 'string'
+        //                                 },
+        //                                 activities: {
+        //                                     type: 'array',
+        //                                     items: {
+        //                                         type: 'object',
+        //                                         properties: {
+        //                                             activity_id: {
+        //                                                 type: 'integer'
+        //                                             },
+        //                                             reasonForActivity: {
+        //                                                 type: 'string'
+        //                                             }
+        //                                         },
+        //                                         required: [
+        //                                             'activity_id',
+        //                                             'reasonForActivity'
+        //                                         ]
+        //                                     }
+        //                                 }
+        //                             },
+        //                             required: [
+        //                                 'date',
+        //                                 'name',
+        //                                 'activities'
+        //                             ]
+        //                         }
+        //                     }
+        //                 },
+        //                 required: [
+        //                     'TripName',
+        //                     'Description',
+        //                     'days'
+        //                 ]
+        //             }
+        //         },
+        //         required: ['AIResult']
+        //     },
+        //     temperature: 0.1,
+        //     model: OLLAMA_MODEL,
+        //     think: true,
+        //     stream: false,
+        //     messages: [{
+        //         role: "system",
+        //         content: SYSTEM_PROMPT
+        //     }, {
+        //         role: "system",
+        //         content: "Generate a detailed travel itinerary based on the provided trip data. Include daily schedules, recommended activities, dining options, and any relevant tips for travelers. Ensure the itinerary is engaging and informative."
+        //     }, {
+        //         role: "user",
+        //         content: prompt
+        //     }],
+        //     keep_alive: "3h",
+        // });
 
-        const result = JSON.parse(response.message.content)
-        console.log(result)
+        //const result = JSON.parse(response.message.content)
+        //console.log(result)
 
-        for(var day of result.AIResult.days) {
-            console.log(day)
-            for(var activity of day.activities) {
+        // for(var day of result.AIResult.days) {
+        //     for(var activity of day.activities) {
 
-                const place = await GetPlace(activity.activity_id);
+        //         const place = await GetPlace(activity.activity_id);
                 
-                const cat = await GetGeoCategoryByID(place.category_id);
+        //         const cat = await GetGeoCategoryByID(place.category_id);
 
-                activity.name = place.name;
-                activity.type = cat.name;
-            }
-        }
+        //         activity.name = place.name;
+        //         activity.type = cat.name;
+        //     }
+        // }
 
+        const result = await JSON.parse(await readFile("AI\\GenTrip.json", "utf8"))
         return { message: "Trip generated successfully", tripData: fullTripData, aiResponse: result };
     } catch (err) {
         console.error("Error generating trip:", err);

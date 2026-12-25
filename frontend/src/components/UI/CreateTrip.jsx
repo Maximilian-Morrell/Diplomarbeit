@@ -14,7 +14,7 @@ import CT_Two from "./CTPages/CT_Travellers";
 import CT_One from "./CTPages/CT_City";
 import CT_Three from "./CTPages/CT_Dates";
 import CT_Four from "./CTPages/CT_Types";
-import { generateTrip, getCities, getIntersts, getTypes } from "../../API/ApiClient";
+import { generateTrip, getCities, getIntersts, getTypes, SaveTrip } from "../../API/ApiClient";
 import CT_City from "./CTPages/CT_City";
 import CT_Travellers from "./CTPages/CT_Travellers";
 import CT_Dates from "./CTPages/CT_Dates";
@@ -34,6 +34,7 @@ export default function CreateTrip(props) {
 
     const handleClose = () => {
         onClose(selectedValue);
+        props = null;
     };
 
     const handleListItemClick = (value) => {
@@ -44,6 +45,7 @@ export default function CreateTrip(props) {
     const [skipped, setSkipped] = React.useState(new Set());
     const [tripData, setTripData] = React.useState(null);
     const [tripReqID, setTripReqID] = React.useState(tripRequest?.id)
+    const [tripSaveSuccess, setTripSaveSucces] = React.useState(false);
 
 
     const isStepOptional = React.useCallback((step) => {
@@ -54,9 +56,14 @@ export default function CreateTrip(props) {
         return skipped.has(step);
     };
 
-    const handleNext = () => {
+    const handleNext = async () => {
         if (activeStep === steps.length - 1) {
             console.log("Save")
+            console.log(finalTripData)
+            const result = await SaveTrip(finalTripData);
+            if(result != null) {
+                setTripSaveSucces(true);
+            }
         }
         let newSkipped = skipped;
         if (isStepSkipped(activeStep)) {
@@ -115,6 +122,7 @@ export default function CreateTrip(props) {
     const [selectedActivites, setSelectedActivites] = React.useState([])
 
     const [remarks, setRemarks] = React.useState("")
+    const [finalTripData, setFinalTripData] = React.useState(null);
 
     const loadActivites = async () => {
         try {
@@ -140,18 +148,19 @@ export default function CreateTrip(props) {
     React.useEffect(() => {
         if (tripRequest != null) {
             console.log(tripRequest)
+            setTripReqID(tripRequest.id)
             setIsOld(true);
             setArrivalDate(dayjs(tripRequest.arrival))
             setDepatureDate(dayjs(tripRequest.depature))
             const ci = cities.findIndex(c => c.id == tripRequest.city_id);
             setSelectedCity(ci)
             const ai = [];
-            for(const interest of tripRequest.interests) {
+            for (const interest of tripRequest.interests) {
                 ai.push(interest.id)
             }
             setSelectedActivites(ai)
             const ti = [];
-            for(const type of tripRequest.types) {
+            for (const type of tripRequest.types) {
                 ti.push(type.id)
             }
             setSelectedTypes(ti);
@@ -176,6 +185,8 @@ export default function CreateTrip(props) {
         }
     }, [tripRequest])
 
+    const [saveGenTripEnabled, setSaveGenTripEnabled] = React.useState(false);
+
     return (
         <Dialog
             onClose={handleClose}
@@ -194,9 +205,13 @@ export default function CreateTrip(props) {
             }}
 
         >
-            <DialogTitle sx={{ flexShrink: 0 }}>
-                New Trip
-            </DialogTitle>
+            <Box sx={{ display: "flex", width: "100%", flexDirection: "row" }}>
+                <DialogTitle sx={{flex: 1 }}>
+                    New Trip
+                </DialogTitle>
+                <Button sx={{flex: 0.01 }} color="error" onClick={handleClose}>X</Button>
+            </Box>
+
 
             <Box
                 sx={{
@@ -348,6 +363,9 @@ export default function CreateTrip(props) {
                                         remarks: remarks
                                     }}
                                     setTripData={setTripData}
+                                    setSaveGenTripEnabled={setSaveGenTripEnabled}
+                                    setFinalTripData={setFinalTripData}
+                                    tripReq_id={tripReqID}
                                 />
                             )}
                         </Box>
@@ -382,14 +400,16 @@ export default function CreateTrip(props) {
                                 </Button>
                             )}
 
-                            <Button onClick={handleNext}>
+                            <Button onClick={handleNext} disabled={!saveGenTripEnabled && activeStep === steps.length - 1}>
                                 {activeStep === 6
-                                    ? 'Generate' 
-                                    : activeStep === steps.length -1 
-                                    ? 'Save Generated Trip'
-                                    : activeStep === steps.length
-                                        ? 'Finish'
-                                        : "Next"}
+                                    ? 'Generate'
+                                    : activeStep === steps.length - 1 && !saveGenTripEnabled
+                                        ? "Wait until trip is generated"
+                                        : activeStep === steps.length - 1
+                                            ? 'Save Generated Trip'
+                                            : activeStep === steps.length
+                                                ? 'Finish'
+                                                : "Next"}
                             </Button>
                         </Box>
                     </Box>

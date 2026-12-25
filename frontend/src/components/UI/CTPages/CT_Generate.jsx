@@ -1,46 +1,88 @@
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
-import { Button, Card, Chip, CircularProgress, Divider, Paper, Skeleton, Stack } from "@mui/material";
+import { Button, Card, Chip, CircularProgress, Divider, Paper, Skeleton, Stack, Tab } from "@mui/material";
 import { generateTrip, SaveTripRequest } from "../../../API/ApiClient";
 import CityCard from "../Cards/CityCard";
 import dayjs, { Dayjs } from "dayjs";
 import React from "react";
 import List from "../List";
 import PlaceCard from "../Cards/PlaceCard";
+import TabContext from "@mui/lab/TabContext";
+import TabList from "@mui/lab/TabList";
+import TabPanel from "@mui/lab/TabPanel";
 
 export default function CT_Generate(props) {
 
-    const { tripData, onResult, setTripData } = props;
+    const { tripData, onResult, setTripData, setSaveGenTripEnabled, setFinalTripData, tripReq_id } = props;
     const [loading, setLoading] = React.useState(false);
     const [stay, setStay] = React.useState(1);
     const [generatedTrip, setGeneratedTrip] = React.useState(null);
 
     React.useEffect(() => {
-        handleGenerate();
         setStay(dayjs(tripData.depatureFromDestination).startOf("day").diff(dayjs(tripData.arrivalAtDestination).startOf("day"), "day"));
+        
+        if(generatedTrip === null) {
+            handleGenerate();
+            setSaveGenTripEnabled(false)
+        }
+        
+        
+
     }, [tripData])
 
 
     const handleGenerate = async () => {
-        try {
-            setLoading(true)
-            console.log("Generating");
 
-            const data = await generateTrip(tripData);
-            console.log("Test")
-            console.log(data.aiResponse.AIResult)
-            setGeneratedTrip(data.aiResponse.AIResult)
+            try {
+                setLoading(true)
+                console.log("Generating");
 
-            setLoading(false);
-        } catch (err) {
-            console.error("Error generating trip:", err);
-        }
+                const data = await generateTrip(tripData);
+                console.log("Test")
+                //console.log(data.aiResponse.AIResult)
+                //setGeneratedTrip(data.aiResponse.AIResult)
+                
 
+                console.log(data.aiResponse)
+                setGeneratedTrip(data.aiResponse)
+                const days = [];
+                for(const day of data.aiResponse.days) {
+                    const activities = [];
+                    for(const activity of day.activities) {
+                        const final_activity = {
+                            activity_id: activity.activity_id,
+                            reasonForActivity: activity.reasonForActivity
+                        }
+                        activities.push(final_activity);
+                    }
+                    const final_day = {
+                        name: day.name,
+                        date: day.date,
+                        activities: activities
+                    }
+                    days.push(final_day)
+                }
+
+                const finalData = {
+                    tripName: data.aiResponse.TripName,
+                    description: data.aiResponse.Description,
+                    tripReq_id: tripReq_id,
+                    days: days
+                }
+                
+                setFinalTripData(finalData)
+                setLoading(false);
+                
+            } catch (err) {
+                console.error("Error generating trip:", err);
+            } finally {
+                setLoading(false);
+                setSaveGenTripEnabled(true)
+            }
     };
 
     const loadingDays = [];
-
     for (let i = 0; i <= stay; i++) {
         loadingDays.push(
             <Paper elevation={3} spacing={1} sx={{ padding: 1, display: "flex", flexDirection: "column", width: "49%" }}>

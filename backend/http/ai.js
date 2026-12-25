@@ -20,6 +20,7 @@ router.post("/generate-trip", async (req, res) => {
     // res.setHeader("Cache-Control", "no-cache");
 
     const result = await GenerateTrip(req.body);
+    console.log(result)
     res.json(result);
 });
 

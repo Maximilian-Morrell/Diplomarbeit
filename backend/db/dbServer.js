@@ -244,6 +244,36 @@ export async function CheckDB() {
                     FOREIGN KEY (interest_id) REFERENCES interests(id) ON DELETE CASCADE
                 )`)
 
+        await con.query(`
+            CREATE TABLE IF NOT EXISTS trips (
+                id int AUTO_INCREMENT PRIMARY KEY NOT NULL,
+                name varchar(255),
+                description text,
+                tripReq_id int NOT NULL,
+                
+                FOREIGN KEY (tripReq_id) REFERENCES trip_requests(id) ON DELETE CASCADE
+            )`)
+
+        await con.query(`
+            CREATE TABLE IF NOT EXISTS tripDays (
+                id int AUTO_INCREMENT PRIMARY KEY NOT NULL,
+                name varchar(255),
+                date DATE NOT NULL,
+                trip_id int NOT NULL,
+                
+                FOREIGN KEY (trip_id) REFERENCES trips(id) ON DELETE CASCADE
+            )`)
+
+        await con.query(`
+            CREATE TABLE IF NOT EXISTS tripDay_Place (
+                tripDay_id int NOT NULL,
+                place_id int NOT NULL,
+                reason varchar(255),
+                
+                FOREIGN KEY (tripDay_id) REFERENCES tripDays(id) ON DELETE CASCADE,
+                FOREIGN KEY (place_id) REFERENCES places(id) ON DELETE CASCADE
+            )`)
+
         con.release();
     } catch (err) {
         console.log(err)
@@ -1607,4 +1637,84 @@ export async function GetGeoCategoryByID(id) {
         if (conn) conn.release();
         return null;
     }
+}
+
+export async function AddTrip(TripData) {
+    var conn;
+    console.log(TripData)
+
+    try {
+        conn = await pool.getConnection();
+
+
+        const result_trip = await conn.query(`INSERT INTO trips (name, description, tripReq_id) VALUES (?, ?, ?)`, [TripData.tripName, TripData.description, TripData.tripReq_id]);
+        const trip_id = result_trip.insertId;
+
+        for (const day of TripData.days) {
+            const result_day = await conn.query(`INSERT INTO tripDays (name, date, trip_id) VALUES(?, ?, ?)`, [day.name, day.date, trip_id]);
+            const day_id = result_day.insertId;
+
+            for (const place of day.activities) {
+                const result_place = await conn.query(`INSERT INTO tripDay_Place (tripDay_id, place_id, reason) VALUES (?, ?, ?)`, [day_id, place.activity_id, place.reasonForActivity]);
+            }
+        }
+
+        const trip = await conn.query('SELECT * FROM trips WHERE id = ?', [trip_id]);
+        conn.release();
+        return trip[0];
+    } catch (err) {
+        console.log(err);
+        if (conn) conn.release();
+        return null;
+    }
+}
+
+export async function UpdateTrip(TripData) {
+    var conn;
+
+    try {
+        conn = await pool.getConnection();
+
+        const result_trip = await conn.query(`UPDATE trips SET name = ?, description = ? WHERE id = ?`, [TripData.tripName, TripData.description, TripData.id]);
+
+        const RemoveTripDaysResult = await conn.query('DELETE FROM tripDays WHERE trip_id = ?', [TripData.id])
+
+        for (const day of TripData.days) {
+            const result_day = await conn.query(`INSERT INTO tripDays (name, date, trip_id) VALUES(?, ?, ?)`, [day.name, day.date, TripData.id]);
+            const day_id = result_day.insertId;
+
+            for (const place of day.activities) {
+                const result_place = await conn.query(`INSERT INTO tripDay_Place (tripDay_id, place_id, reason) VALUES (?, ?, ?)`, [day_id, place.activity_id, place.reasonForActivity]);
+            }
+        }
+
+        const trip = await conn.query('SELECT * FROM trips WHERE id = ?', [trip_id]);
+        conn.release();
+        return trip[0];
+    } catch (err) {
+        console.log(err);
+        if (conn) conn.release();
+        return null;
+    }
+}
+
+export async function DeleteTrip(TripID) {
+    var conn;
+
+    try {
+        conn = await pool.getConnection();
+
+        const result = await conn.query('DELETE FROM trips WHERE ID = ?', [TripID])
+
+        conn.release();
+        return result;
+    } catch (err) {
+        console.log(err);
+        if (conn) conn.release();
+        return null;
+    }
+}
+
+export async function GetTrip(id) {
+
 }

@@ -1,5 +1,5 @@
 import express from 'express'
-import { AddCity, AddCountry, AddInterest, AddRegion, AddTripRequest, AddType, AddUser, GetCountry, GetCountryByGeoID, LogIn } from '../db/dbServer.js';
+import { AddCity, AddCountry, AddInterest, AddRegion, AddTrip, AddTripRequest, AddType, AddUser, GetCountry, GetCountryByGeoID, LogIn } from '../db/dbServer.js';
 import { AuthMiddleware, GenerateToken } from '../middleware/authMiddleware.js'
 import jwt from 'jsonwebtoken';
 import "dotenv/config";
@@ -139,6 +139,15 @@ router.post("/tripRequest", AuthMiddleware, async (req, res) => {
     } catch (error) {
         console.error('Error creating tripRequest', error);
         res.status(500).json({ message: 'Failed to create tripRequest' });
+    }
+})
+
+router.post("/trip", AuthMiddleware, async (req, res) => {
+    try {
+        const result = await AddTrip(req.body)
+    } catch (error) {
+        console.error('Error creating trip', error);
+        res.status(500).json({ message: 'Failed to create trip' });
     }
 })
 

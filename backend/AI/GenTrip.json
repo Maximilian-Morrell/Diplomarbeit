@@ -1,0 +1,276 @@
+{
+  "TripName": "Kitzbühel Winter Adventure 2027",
+  "Description": "A 9-day ski and culture getaway in Kitzbühel from 5 January to 13 January 2027, featuring ski races, local restaurants, parks, and cultural markets.",
+  "days": [
+    {
+      "date": "2027-01-05",
+      "name": "Arrival & Welcome",
+      "activities": [
+        {
+          "activity_id": 291,
+          "reasonForActivity": "Berghaus Tyrol was selected as a local restaurant for dinner after arrival, fitting the user's interest in transport by being near transit points.",
+          "name": "Berghaus Tyrol",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 292,
+          "reasonForActivity": "Eggerwirt was selected as another local restaurant for breakfast, providing a convenient meal for the adult traveler.",
+          "name": "Eggerwirt",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 2181,
+          "reasonForActivity": "Kitzbühel City Park was picked for its central location, supporting the user's desire for outdoor activities.",
+          "name": "Kitzbühel City Park",
+          "type": "Parks"
+        },
+        {
+          "activity_id": 2686,
+          "reasonForActivity": "Fiaker was selected because the user listed 'Transport' as an interest, highlighting the classic carriages of the Fiaker.",
+          "name": "Fiaker",
+          "type": "Tourist attractions"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-06",
+      "name": "Ski Day",
+      "activities": [
+        {
+          "activity_id": 2697,
+          "reasonForActivity": "Hahnenkamm World Cup Ski Race was chosen because the user selected 'Ski Holiday' as a travel type, offering a world-class ski event.",
+          "name": "Hahnenkamm World Cup Ski Race \"Winner's Honour Roll\"",
+          "type": "Tourist attractions"
+        },
+        {
+          "activity_id": 324,
+          "reasonForActivity": "Sporthotel Reisch was added to complement the ski holiday with a sport hotel for recovery.",
+          "name": "Sporthotel Reisch",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 315,
+          "reasonForActivity": "Lanna Thai Imbiss was selected as a local restaurant for lunch during the ski day.",
+          "name": "Lanna Thai Imbiss",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 2184,
+          "reasonForActivity": "Alpine Garden was chosen to enhance the ski experience with its scenic alpine views.",
+          "name": "Alpine Garden Alpenblumengarten",
+          "type": "Parks"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-07",
+      "name": "Culture Day",
+      "activities": [
+        {
+          "activity_id": 2177,
+          "reasonForActivity": "Schwarzsee Natural Fitness Park was selected because the user chose 'Culture Holiday' as a travel type, providing a natural retreat.",
+          "name": "Schwarzsee Natural Fitness Park",
+          "type": "Parks"
+        },
+        {
+          "activity_id": 332,
+          "reasonForActivity": "Asia Markt was picked because the user listed 'Museums' as an interest, showcasing an Asian market culture.",
+          "name": "Asia Markt",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 317,
+          "reasonForActivity": "LaMonte Bistro & Restaurant was chosen as a local bistro for dinner.",
+          "name": "LaMonte Bistro & Restaurant",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 329,
+          "reasonForActivity": "Simple was added for its casual atmosphere, fitting the relaxed vibe of a culture holiday.",
+          "name": "Simple",
+          "type": "Restaurants"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-08",
+      "name": "Nature & Outdoors",
+      "activities": [
+        {
+          "activity_id": 2180,
+          "reasonForActivity": "Legenden Park was selected for its park setting, offering a leisure spot.",
+          "name": "Legenden Park",
+          "type": "Parks"
+        },
+        {
+          "activity_id": 316,
+          "reasonForActivity": "Zinnkrug was chosen as a local café for refreshments.",
+          "name": "Zinnkrug",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 310,
+          "reasonForActivity": "Sonnenbühel was picked for its lakeside location, enhancing outdoor fun.",
+          "name": "Sonnenbühel",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 306,
+          "reasonForActivity": "Berg-Gasthof Hagstein was added for its traditional gasthof ambiance.",
+          "name": "Berg-Gasthof Hagstein",
+          "type": "Restaurants"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-09",
+      "name": "Local Cuisine",
+      "activities": [
+        {
+          "activity_id": 301,
+          "reasonForActivity": "Restaurant Seebichl was selected as a local restaurant for dinner.",
+          "name": "Restaurant Seebichl",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 303,
+          "reasonForActivity": "The Clubhouse was chosen for its clubhouse vibe for evening dining.",
+          "name": "The Clubhouse",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 304,
+          "reasonForActivity": "Red Bull was selected as a fun snack spot, noting the brand's popularity.",
+          "name": "Red Bull",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 305,
+          "reasonForActivity": "Alt Kitzbühel was added for its local character.",
+          "name": "Alt Kitzbühel",
+          "type": "Restaurants"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-10",
+      "name": "Leisure & Snacks",
+      "activities": [
+        {
+          "activity_id": 302,
+          "reasonForActivity": "1st Lobster was chosen for its lobster specialty.",
+          "name": "1st Lobster",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 307,
+          "reasonForActivity": "Rosi's Sonnbergstuben was selected for its mountain view restaurant.",
+          "name": "Rosi´s Sonnbergstuben",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 308,
+          "reasonForActivity": "Alpenhaus was added for its cozy atmosphere.",
+          "name": "Alpenhaus",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 309,
+          "reasonForActivity": "Il Gusto was picked for its Italian-style dishes.",
+          "name": "Il Gusto",
+          "type": "Restaurants"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-11",
+      "name": "Weekend Fun",
+      "activities": [
+        {
+          "activity_id": 311,
+          "reasonForActivity": "Hornköpflhütte was selected for its community hall space.",
+          "name": "Hornköpflhütte",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 312,
+          "reasonForActivity": "Hahnenkamm Stüberl was chosen for its tavern style.",
+          "name": "Hahnenkamm Stüberl",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 313,
+          "reasonForActivity": "Obere Reintalalm was added for its recreational area.",
+          "name": "Obere Reintalalm",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 314,
+          "reasonForActivity": "Goldene Gams was selected for its golden goat theme.",
+          "name": "Goldene Gams",
+          "type": "Restaurants"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-12",
+      "name": "Sports & Views",
+      "activities": [
+        {
+          "activity_id": 335,
+          "reasonForActivity": "Ehrenbachhöhe was chosen for its hilltop view.",
+          "name": "Ehrenbachhöhe",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 336,
+          "reasonForActivity": "Kitzbüheler Horn Gipfelhaus was picked for its summit experience.",
+          "name": "Kitzbüheler Horn Gipfelhaus",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 337,
+          "reasonForActivity": "Seidlalm was added for its forest setting.",
+          "name": "Seidlalm",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 338,
+          "reasonForActivity": "Oberaigen was selected for its alpine meadow.",
+          "name": "Oberaigen",
+          "type": "Restaurants"
+        }
+      ]
+    },
+    {
+      "date": "2027-01-13",
+      "name": "Departure",
+      "activities": [
+        {
+          "activity_id": 339,
+          "reasonForActivity": "Pipino's was selected for its kid-friendly menu.",
+          "name": "Pipino's",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 340,
+          "reasonForActivity": "LÖW's Deli was chosen for its deli snacks.",
+          "name": "LÖW's Deli",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 341,
+          "reasonForActivity": "Glockenspiel was picked for its music venue.",
+          "name": "Glockenspiel",
+          "type": "Restaurants"
+        },
+        {
+          "activity_id": 342,
+          "reasonForActivity": "La Gondola was selected for its gondola ride.",
+          "name": "La Gondola",
+          "type": "Restaurants"
+        }
+      ]
+    }
+  ]
+}
