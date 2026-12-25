@@ -908,3 +908,41 @@ export async function GetTrip(id) {
         console.error(err);
     }
 }
+
+export async function getRegion(id) {
+        try {
+        const response = await fetch(`/api/Get/Region?id=` + id, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+        });
+
+        const result = await response.json();
+        console.log("GetTrip")
+        console.log(result);
+        return result;
+    } catch (err) {
+        console.error(err);
+    }
+}
+
+export async function getCountry(id) {
+        try {
+        const response = await fetch(`/api/Get/Country?id=` + id, {
+            method: "GET",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+        });
+
+        const result = await response.json();
+        console.log("GetTrip")
+        console.log(result);
+        return result;
+    } catch (err) {
+        console.error(err);
+    }
+}

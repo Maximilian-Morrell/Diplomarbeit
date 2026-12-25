@@ -286,11 +286,26 @@ router.get("/Trips/me", AuthMiddleware, async (req, res) => {
 router.get("/Trip", AuthMiddleware, async (req, res) => {
     try {
         const trip = await GetTripByID(req.query.id);
-        trip.city = await GetCity(trip.tripReq[0].city_id);
         res.json(trip)
     } catch (error) {
         console.error(error)
     }
 })
+
+router.get('/region', async (req, res) => {
+    const id = req.query.id;
+
+    const region = await GetRegion(id)
+
+    res.json(region);
+}) 
+
+router.get('/country', async (req, res) => {
+    const id = req.query.id;
+
+    const region = await GetCountry(id)
+
+    res.json(region);
+}) 
 
 export default router;

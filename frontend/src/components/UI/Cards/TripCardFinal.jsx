@@ -72,7 +72,7 @@ export default function TripCardFinal({ TripData, city, TripReq, onClick, select
             </CardContent>
 
             <ButtonGroup variant='text' fullWidth>
-                <Button onClick={() => handleEditClick(TripData.id.id)}>Edit</Button>
+                <Button onClick={() => handleEditClick(TripData.id)}>Edit</Button>
                 <Button color='error'><DeleteForeverRoundedIcon></DeleteForeverRoundedIcon>Delete</Button>
             </ButtonGroup>
 
