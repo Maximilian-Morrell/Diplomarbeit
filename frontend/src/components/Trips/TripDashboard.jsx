@@ -41,14 +41,12 @@ export default function TripDashboard() {
     };
 
     const handleSelectTripRequest = (tripRequest) => {
-        console.log(tripRequest)
         setActiveTripRequest(tripRequest)
         setOpen(true);
     };
 
     const handleClose = (value) => {
         setOpen(false);
-        console.log("Test")
         setActiveTripRequest(null)
     };
 
@@ -57,14 +55,11 @@ export default function TripDashboard() {
 
         for (const tripRequest of loadedtripRequests) {
             const city = await getCity(tripRequest.city_id)
-            console.log(city);
             tripRequest.cityPicture = city.picture_url;
             tripRequest.cityName = city.name;
         }
 
         setTripRequests(loadedtripRequests);
-
-        console.log(loadedtripRequests)
     }
 
     const RefreshPlannedTrips = async () => {
@@ -74,6 +69,9 @@ export default function TripDashboard() {
 
     React.useEffect(() => {
         RefreshTripRequests();
+    }, [refreshTrigger])
+
+    React.useEffect(() => {
         RefreshPlannedTrips();
     }, [refreshTrigger])
 
@@ -108,16 +106,16 @@ export default function TripDashboard() {
                     <TabPanel value="0" tabIndex={0} sx={{ height: '750px', overflowY: 'auto', boxSizing: 'border-box' }}>
                         <Box>
                             {plannedTrips.filter(t => t.trips.length > 0).map(trip => (
-                                <Box elevation={3} sx={{p: 0.5}}>
-                                    <Typography sx={{fontWeight: "bold"}} variant='h2'>{trip.city.name + " "} 
+                                <Box elevation={3} sx={{ p: 0.5 }}>
+                                    <Typography sx={{ fontWeight: "bold" }} variant='h2'>{trip.city.name + " "}
                                         {new Date(trip.tripReq.depature).toLocaleDateString('de-AT', {
                                             month: 'long'
-                                        }) + " "} 
+                                        }) + " "}
                                         {new Date(trip.tripReq.depature).getFullYear()}
                                     </Typography>
                                     <List>
                                         {trip.trips.map(tripData => (
-                                            <TripCardFinal city={trip.city} TripData={tripData} TripReq={trip.tripReq}></TripCardFinal>
+                                            <TripCardFinal city={trip.city} TripData={tripData} TripReq={trip.tripReq} saveTrip={handleDelete}></TripCardFinal>
                                         ))}
                                     </List>
                                 </Box>

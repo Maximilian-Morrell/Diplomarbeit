@@ -21,7 +21,6 @@ export default function CT_Finalise(props) {
     const [saved, setSaved] = React.useState(false);
 
     const saveTripRequest = async () => {
-        console.log(props);
         const tripRequest = {
             id: tripRequestID || null,
             city: city.id,
@@ -34,19 +33,11 @@ export default function CT_Finalise(props) {
             types: selectedTypes,
             interests: selectedActivites
         }
-        
-
-        console.log(tripRequest)
-        
         setSaved(true);
         const tripReq = await SaveTripRequest(tripRequest);
-        console.log(tripReq)
         setTripReqID(tripReq.id)
-       
+
     }
-
-    console.log(activities)
-
     const handleClose = (event, reason) => {
         setSaved(false);
         saveTrip()
@@ -54,7 +45,6 @@ export default function CT_Finalise(props) {
 
     React.useEffect(() => {
         saveTripRequest();
-        console.log("Test")
     }, [])
 
     return (
@@ -151,7 +141,7 @@ export default function CT_Finalise(props) {
                         </Box>
                     </Box>
                 </Box>
-                
+
             </Box>
             <Snackbar open={saved} autoHideDuration={5000} onClose={handleClose} message="Your Trip Request is saved!"></Snackbar>
         </Box>

@@ -13,20 +13,16 @@ export default function RegionEdit(props) {
         const { name, value } = event.target;
         setFormData((previous) => ({ ...previous, geoID: regionList[regionList.findIndex(c => c.name === newValue)]?.geoID }))
         setFormData((previous) => ({ ...previous, name: newValue }));
-        console.log(newValue)
     };
 
     const handleKeyDown = async (event) => {
         if (event.target.value != "") {
             const results = await AutoComplete("state", event.target.value);
-            console.log(results);
             setCountryList(results || [""]);
         }
     }
 
     const handleSave = async () => {
-        console.log("saving")
-
     };
 
     const changeLoadRegions = (event) => {

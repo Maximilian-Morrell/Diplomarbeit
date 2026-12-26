@@ -100,7 +100,6 @@ export async function getCitiesByRegion(id) {
 
 export async function signUp(firstName, lastName, email, birthDay, userName, password) {
     try {
-        console.log(birthDay)
         const response = await fetch('/api/post/sign-up', {
             method: 'POST',
             headers: {
@@ -283,7 +282,6 @@ export async function UpdateCity(id, name, type, region, description, permission
                 id, name, type, region, description, permission
             }),
         });
-        console.log(cities)
         return cities;
     } catch (err) {
         console.error(err);
@@ -304,7 +302,6 @@ export async function DeleteCity(id) {
                 id
             }),
         });
-        console.log(cities)
         return cities;
     } catch (err) {
         console.error(err);
@@ -327,7 +324,6 @@ export async function AddNewCountry(name, geoID, loadRegions) {
                 loadStates: loadRegions
             }),
         });
-        console.log(countries)
         return countries;
     } catch (err) {
         console.error(err);
@@ -348,7 +344,6 @@ export async function UpdateCountry(name, id) {
                 name, id
             }),
         });
-        console.log(countries)
         return countries;
     } catch (err) {
         console.error(err);
@@ -369,7 +364,6 @@ export async function DeleteCountry(id) {
                 id
             }),
         });
-        console.log(countries)
         return countries;
     } catch (err) {
         console.error(err);
@@ -390,7 +384,6 @@ export async function AddNewRegion(name, country_id) {
                 name, country_id
             }),
         });
-        console.log(regions)
         return regions;
     } catch (err) {
         console.error(err);
@@ -411,7 +404,6 @@ export async function UpdateRegion(name, id, country_id) {
                 name, id, country_id
             }),
         });
-        console.log(regions)
         return regions;
     } catch (err) {
         console.error(err);
@@ -432,7 +424,6 @@ export async function DeleteRegion(id) {
                 id
             }),
         });
-        console.log(region)
         return region;
     } catch (err) {
         console.error(err);
@@ -453,7 +444,6 @@ export async function AddNewType(name, description) {
                 name, description,
             }),
         });
-        console.log(tags)
         return tags;
     } catch (err) {
         console.error(err);
@@ -474,7 +464,6 @@ export async function UpdateType(name, description, id) {
                 name, description, id
             }),
         });
-        console.log(tags)
         return tags;
     } catch (err) {
         console.error(err);
@@ -495,7 +484,6 @@ export async function DeleteType(id) {
                 id
             }),
         });
-        console.log(tags)
         return tags;
     } catch (err) {
         console.error(err);
@@ -508,9 +496,6 @@ export async function uploadFile(resourceType, resourceId, file) {
     formData.append("file", file);
 
     const fileType = "." + file.type.substring(file.type.lastIndexOf("/") + 1);
-    console.log(fileType)
-
-
     return await fetch(`/api/files/post/${resourceType}?id=${resourceId}&fileType=${fileType}`, {
         method: "post",
         headers: {
@@ -535,7 +520,6 @@ export async function AddNewInterest(name, description) {
                 name, description,
             }),
         });
-        console.log(tags)
         return tags;
     } catch (err) {
         console.error(err);
@@ -556,7 +540,6 @@ export async function UpdateInterest(name, description, id) {
                 name, description, id
             }),
         });
-        console.log(tags)
         return tags;
     } catch (err) {
         console.error(err);
@@ -577,7 +560,6 @@ export async function DeleteInterest(id) {
                 id
             }),
         });
-        console.log(tags)
         return tags;
     } catch (err) {
         console.error(err);
@@ -596,7 +578,6 @@ export async function getIntersts() {
             credentials: "include"
         });
         const interestData = await interests.json();
-        console.log(interestData)
         return interestData;
     } catch (err) {
         console.error(err);
@@ -615,7 +596,6 @@ export async function getPlaces() {
             credentials: "include"
         });
         const placeData = await places.json();
-        console.log(placeData)
         return placeData;
     } catch (err) {
         console.error(err);
@@ -634,7 +614,6 @@ export async function getPlacesByCityAndCategory(city_id, cat_id) {
             credentials: "include"
         });
         const placeData = await places.json();
-        console.log(placeData)
         return placeData;
     } catch (err) {
         console.error(err);
@@ -653,7 +632,6 @@ export async function getGeoCategories() {
             credentials: "include"
         });
         const placeData = await places.json();
-        console.log(placeData)
         return placeData;
     } catch (err) {
         console.error(err);
@@ -672,7 +650,6 @@ export async function getPlaceMapForAdmin(place) {
             credentials: "include"
         });
         const placeData = await places.json();
-        console.log(placeData)
         return placeData.url;
     } catch (err) {
         console.error(err);
@@ -696,7 +673,6 @@ export async function LoadPlacesFromOpenStreetMap(cityId, categories, offset) {
             })
         });
         const placeData = await places.json();
-        console.log(placeData.places)
         return { places: placeData.places, nextOffset: placeData.nextOffset, hasMore: placeData.hasMore };
     } catch (err) {
         console.error(err);
@@ -718,7 +694,6 @@ export async function UpdatePlace(cityId, categories) {
             })
         });
         const placeData = await places.json();
-        console.log(placeData.places)
         return placeData.places;
     } catch (err) {
         console.error(err);
@@ -740,7 +715,6 @@ export async function DeletePlace(cityId, categories) {
             })
         });
         const placeData = await places.json();
-        console.log(placeData.places)
         return placeData.places;
     } catch (err) {
         console.error(err);
@@ -769,7 +743,6 @@ export const generateTrip = async (tripData) => {
         });
 
         const result = await response.json();
-        console.log(result);
         return result;
     } catch (err) {
         console.error(err);
@@ -810,7 +783,6 @@ export async function SaveTripRequest(tripRequest) {
             });
 
             const result = await response.json();
-            console.log(result);
         }
         else {
             const response = await fetch('/api/post/tripRequest', {
@@ -823,7 +795,6 @@ export async function SaveTripRequest(tripRequest) {
             });
 
             const result = await response.json();
-            console.log(result);
             return result;
         }
     } catch (err) {
@@ -862,7 +833,6 @@ export async function SaveTrip(trip) {
         });
 
         const result = await response.json();
-        console.log(result);
         return result;
 
     } catch (err) {
@@ -872,7 +842,7 @@ export async function SaveTrip(trip) {
 
 
 export async function GetTripsByUser() {
-        try {
+    try {
         const response = await fetch(`/api/Get/Trips/Me`, {
             method: "GET",
             headers: {
@@ -882,8 +852,6 @@ export async function GetTripsByUser() {
         });
 
         const result = await response.json();
-        console.log("GetTrip")
-        console.log(result);
         return result;
     } catch (err) {
         console.error(err);
@@ -891,7 +859,7 @@ export async function GetTripsByUser() {
 }
 
 export async function GetTrip(id) {
-        try {
+    try {
         const response = await fetch(`/api/Get/Trip?id=` + id, {
             method: "GET",
             headers: {
@@ -901,8 +869,6 @@ export async function GetTrip(id) {
         });
 
         const result = await response.json();
-        console.log("GetTrip")
-        console.log(result);
         return result;
     } catch (err) {
         console.error(err);
@@ -910,7 +876,7 @@ export async function GetTrip(id) {
 }
 
 export async function getRegion(id) {
-        try {
+    try {
         const response = await fetch(`/api/Get/Region?id=` + id, {
             method: "GET",
             headers: {
@@ -920,8 +886,6 @@ export async function getRegion(id) {
         });
 
         const result = await response.json();
-        console.log("GetTrip")
-        console.log(result);
         return result;
     } catch (err) {
         console.error(err);
@@ -929,7 +893,7 @@ export async function getRegion(id) {
 }
 
 export async function getCountry(id) {
-        try {
+    try {
         const response = await fetch(`/api/Get/Country?id=` + id, {
             method: "GET",
             headers: {
@@ -939,10 +903,46 @@ export async function getCountry(id) {
         });
 
         const result = await response.json();
-        console.log("GetTrip")
-        console.log(result);
         return result;
     } catch (err) {
         console.error(err);
+    }
+}
+
+export async function UpdateTrip(trip) {
+    try {
+        const status = await fetch('/api/put/trip', {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+            credentials: "include",
+            body: JSON.stringify(trip)
+        });
+        return status.status;
+    } catch (err) {
+        console.error(err);
+        throw err;
+    }
+}
+
+export async function DeleteTrip(id) {
+    try {
+        const cities = await fetch('/api/delete/trip', {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${localStorage.getItem("token")}`,
+            },
+            credentials: "include",
+            body: JSON.stringify({
+                id
+            }),
+        });
+        return cities;
+    } catch (err) {
+        console.error(err);
+        throw err;
     }
 }

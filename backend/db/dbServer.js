@@ -4,7 +4,6 @@ import crypto from 'crypto';
 import { AccountUpdate, EmailUpdate, NewVerificationLink, RegisterEMail, UpdateUserPassworMail } from '../mail/mailserver.js';
 
 export async function CheckDB() {
-    console.log("Checking DB")
     var con;
 
     try {
@@ -15,9 +14,6 @@ export async function CheckDB() {
             id INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
             name VARCHAR(255) NOT NULL,
             geoID VARCHAR(255))`);
-
-        console.log("Table countries is ready!")
-
         await con.query(`
             CREATE TABLE IF NOT EXISTS permissions (
             id int AUTO_INCREMENT PRIMARY KEY NOT NULL,
@@ -66,9 +62,6 @@ export async function CheckDB() {
             FOREIGN KEY (permission_id)
                 REFERENCES permissions(id)
                 ON DELETE SET DEFAULT)`);
-
-        console.log("Table cities is ready!")
-
         await con.query(`
             CREATE TABLE IF NOT EXISTS users (
             id int AUTO_INCREMENT PRIMARY KEY NOT NULL,
@@ -84,9 +77,6 @@ export async function CheckDB() {
             emailVerificationToken VARCHAR(255),
             emailVerificationExpires DATETIME
             )`);
-
-        console.log("Table users is ready!")
-
         await con.query(`
             CREATE TABLE IF NOT EXISTS interests (
             id int AUTO_INCREMENT PRIMARY KEY NOT NULL,
@@ -107,10 +97,6 @@ export async function CheckDB() {
             FOREIGN KEY (permission_id) 
                 REFERENCES permissions(id)
                 ON DELETE CASCADE)`);
-
-
-        console.log("Table permissions is ready!")
-
         await con.query(`
             CREATE TABLE IF NOT EXISTS geocategories (
             id int AUTO_INCREMENT PRIMARY KEY NOT NULL,
@@ -118,9 +104,6 @@ export async function CheckDB() {
             icon VARCHAR(255),
             geoapify_category VARCHAR(255) NOT NULL
             )`)
-
-        console.log("Table GeoCategories is ready!")
-
         await con.query(`
             INSERT IGNORE INTO geocategories (name, icon, geoapify_category)
             VALUES
@@ -275,8 +258,9 @@ export async function CheckDB() {
             )`)
 
         con.release();
+        console.log("DB Ready!")
     } catch (err) {
-        console.log(err)
+        console.error(err)
     }
 }
 
@@ -303,7 +287,7 @@ export async function GetCountries(countCities) {
         conn.release();
         return rows;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -354,7 +338,7 @@ export async function GetCountry(id) {
         conn.release();
         return rows[0];
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -373,7 +357,7 @@ export async function GetCountryByGeoID(id) {
         conn.release();
         return rows[0];
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -393,7 +377,7 @@ export async function GetCities() {
         conn.release();
         return rows;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -412,7 +396,7 @@ export async function GetCitiesByRegion(id) {
         conn.release();
         return rows;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -431,7 +415,7 @@ export async function GetCity(id) {
         conn.release();
         return rows[0];
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -456,20 +440,16 @@ export async function AddUser(firstName, lastName, email, birthDay, username, pa
         const UserResult = await conn.query('INSERT INTO users (firstName, lastName, email, birthDay, username, password_hash, emailVerificationToken, emailVerificationExpires) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', [firstName, lastName, email, birthDay, username, hashedPassword, tokenHash, expires]);
 
         const user = await GetUser(UserResult.insertId);
-        console.log("User created:", user);
         const DefaultPermission = await GetPermissionbyID(1); // Default permission is 'User'
-        console.log("Default permission:", DefaultPermission);
         const result = await AddPermissionToUser(user.id, DefaultPermission.id);
 
         const permissions = await GetPermissionsByUserId(user.id);
         user.permissions = permissions.map(p => p.name);
-
-        console.log(user);
         RegisterEMail(user, token);
         conn.release();
         return user;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -479,15 +459,11 @@ export async function AddUser(firstName, lastName, email, birthDay, username, pa
 
 export async function UpdateUser(userID, newEmail, firstName, lastName, username, email, bio, birthDay, oldEmail) {
     var conn;
-
-    console.log(firstName, lastName, username, bio, birthDay, userID)
-
     try {
         conn = await pool.getConnection();
 
         const UserResult = await conn.query(`UPDATE users SET firstName = ?, lastName = ? , username = ?, bio = ?, birthDay = ? WHERE id = ?`, [firstName, lastName, username, bio, birthDay, userID]);
         const newUser = await GetUser(userID);
-        console.log(newUser)
         AccountUpdate(newUser)
         if (newEmail) {
             const token = crypto.randomBytes(32).toString("hex");
@@ -497,7 +473,6 @@ export async function UpdateUser(userID, newEmail, firstName, lastName, username
             const expires = new Date(Date.now() + minutes * 60 * 1000)
             const EMailResult = await conn.query(`UPDATE users SET email = ?, emailVerified = 0, emailVerificationToken = ?, emailVerificationExpires = ? WHERE id = ?`, [email, tokenHash, expires, userID]);
             const newEmailUser = await GetUser(userID)
-            console.log(newEmailUser)
             conn.release();
             EmailUpdate(newEmailUser, token, oldEmail)
             return newEmailUser;
@@ -530,7 +505,7 @@ export async function newVerificationEMail(userID) {
         conn.release();
         return 1
     } catch (err) {
-        console.log(err);
+        console.error(err);
         if (conn) conn.release();
         return null;
     }
@@ -545,8 +520,6 @@ export async function UpdateUserPassword(id, oldPassword, newPassword) {
 
         const users = await conn.query(`SELECT * FROM users WHERE id = ?`, [id])
         const user = users[0];
-
-        console.log(users[0])
         if (bcrypt.compare(oldPassword, user.password_hash)) {
             await conn.query(`UPDATE users SET password_hash = ? WHERE id = ?`, [newPassword, id])
             conn.release();
@@ -616,7 +589,7 @@ export async function GetUser(id) {
         conn.release();
         return user;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -639,7 +612,7 @@ export async function GetUsers() {
         conn.release();
         return users;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -655,7 +628,7 @@ export async function GetPermissionbyID(id) {
         conn.release();
         return rows[0];
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -677,7 +650,7 @@ export async function GetPermissionsByUserId(userId) {
         conn.release();
         return permissions;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -695,16 +668,13 @@ export async function GetTripRequestsByUserId(userId) {
             const types = [];
             for (const typeID of typeIDs) {
                 const type = await conn.query('SELECT * from types WHERE id = ? ', [typeID.type_id]);
-                console.log(type[0])
                 types.push(type[0]);
             }
             tripRequest.types = types;
             const interestIDs = await conn.query('SELECT interest_id FROM trip_request_interests WHERE trip_request_id = ?', [tripRequest.id]);
             const interests = [];
-            console.log("testing")
             for (const interestID of interestIDs) {
                 const interest = await conn.query('SELECT * FROM interests WHERE id = ?', [interestID.interest_id]);
-                console.log(interest[0])
                 interests.push(interest[0]);
             }
             tripRequest.interests = interests;
@@ -735,10 +705,8 @@ export async function GetTripRequestById(id) {
         tripRequest.types = types;
         const interestIDs = await conn.query('SELECT interest_id FROM trip_request_interests WHERE trip_request_id = ?', [tripRequest.id]);
         const interests = [];
-        console.log("testing")
         for (const interestID of interestIDs) {
             const interest = await conn.query('SELECT * FROM interests WHERE id = ?', [interestID]);
-            console.log(interest)
             interests.push(interest);
         }
         tripRequest.interests = interests;
@@ -754,8 +722,6 @@ export async function GetTripRequestById(id) {
 
 export async function AddTripRequest(userId, tripRequest) {
     var conn;
-    console.log(tripRequest)
-
     try {
         const arrivalDate = new Date(tripRequest.arrival);
 
@@ -781,9 +747,7 @@ export async function AddTripRequest(userId, tripRequest) {
         }
 
         conn.release();
-        console.log(result.insertId)
         const trip = await GetTripRequestById(result.insertId);
-        console.log(trip)
         return trip[0];
     } catch (err) {
         console.error(err);
@@ -904,7 +868,7 @@ export async function AddPermissionToUser(userId, permissionId) {
         conn.release();
         return result;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -916,27 +880,21 @@ export async function LogIn(email, password) {
     try {
         conn = await pool.getConnection();
         const [user] = await conn.query('SELECT * FROM users WHERE email = ?', [email]);
-        console.log("Fetched user:", user);
         if (!user) {
-            console.log("User not found");
             conn.release();
             return null;
         }
-
-        console.log(user)
         const passwordMatch = await bcrypt.compare(password, user.password_hash);
         if (!passwordMatch) {
-            console.log("Password does not match");
             conn.release();
             return null;
         }
         const permissions = await GetPermissionsByUserId(user.id);
         user.permissions = permissions.map(p => p.name);
-        console.log("User logged in:", user);
         conn.release();
         return user;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -950,13 +908,11 @@ async function getCityLocation(name, countryName) {
         }
     })
     const data = await cityGeoData.json();
-    console.log(data);
     const coordinates = [data.results[0].lat, data.results[0].lon]
     const resultData = {
         place_id: data.results[0].place_id,
         coordinates: coordinates
     }
-    console.log(resultData)
     return resultData;
 }
 
@@ -964,7 +920,6 @@ export async function AddCity(name, type, region, description, permission) {
     var conn;
 
     const regionO = await GetRegion(region);
-    console.log(regionO)
     const country = await GetCountry(regionO.country_id);
     const cityData = await getCityLocation(name, country.name)
 
@@ -1079,7 +1034,7 @@ export async function GetRegions(countCities) {
 
 
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1098,7 +1053,7 @@ export async function GetTypes() {
         conn.release();
         return rows;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1117,7 +1072,7 @@ export async function GetTypesByID(id) {
         conn.release();
         return rows[0];
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1136,7 +1091,7 @@ export async function GetRegionsByCountry(countryID) {
         conn.release();
         return rows;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1149,14 +1104,12 @@ export async function AddRegion(name, country_id, geoID) {
 
     try {
         conn = await pool.getConnection();
-        console.log(name)
-
         const result = await conn.query(`INSERT INTO regions (name, country_id, geoID) VALUES (?, ?, ?)`, [name, country_id, geoID]);
         const Regions = await GetRegions();
         conn.release();
         return Regions;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1176,7 +1129,7 @@ export async function UpdateRegion(name, id, country_id) {
         conn.release();
         return Regions;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1196,7 +1149,7 @@ export async function DeleteRegion(id) {
         conn.release();
         return Regions;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1217,7 +1170,7 @@ export async function AddType(name, description) {
         conn.release();
         return Types;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1237,7 +1190,7 @@ export async function UpdateType(name, description, id) {
         conn.release();
         return Types;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1257,7 +1210,7 @@ export async function DeleteType(id) {
         conn.release();
         return Types;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1277,7 +1230,7 @@ export async function GetRegion(id) {
         conn.release();
         return regions[0];
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1294,11 +1247,9 @@ export async function hasCityImage(id) {
         const picture_url = await conn.query(`SELECT picture_url FROM cities WHERE id = ?`, [id]);
 
         conn.release();
-        console.log("Test")
-        console.log(picture_url[0] || "Test")
         return picture_url[0] || null;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1318,7 +1269,7 @@ export async function UpdateCityImage(id, url) {
         conn.release();
         return regions[0];
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1337,7 +1288,7 @@ export async function AddInterest(name, description) {
         conn.release();
         return result;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1356,7 +1307,7 @@ export async function UpdateInterest(id, name, description) {
         conn.release();
         return result;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1375,7 +1326,7 @@ export async function DeleteInterest(id) {
         conn.release();
         return result;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1390,11 +1341,10 @@ export async function GetInterests() {
         conn = await pool.getConnection();
 
         const result = await conn.query(`SELECT * FROM interests`);
-        console.log(result)
         conn.release();
         return result;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1413,7 +1363,7 @@ export async function GetInterest(id) {
         conn.release();
         return result;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1436,7 +1386,7 @@ export async function GetPlacesByCity(city_id) {
         conn.release();
         return result;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1459,7 +1409,7 @@ export async function GetPlacesByCityAndCategory(city_id, cat_id) {
         conn.release();
         return result;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1478,7 +1428,7 @@ export async function GetPlaces() {
         conn.release();
         return result;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1497,7 +1447,7 @@ export async function GetPlace(id) {
         conn.release();
         return place;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1525,7 +1475,7 @@ export async function GetPlacesForList() {
         conn.release();
         return places;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1542,7 +1492,7 @@ export async function AddPlace(name = "", address, opening_hours, brand, website
         conn.release();
         return result;
     } catch (err) {
-        console.log(err)
+        console.error(err)
         if (conn) conn.release();
         return null;
     }
@@ -1562,7 +1512,7 @@ export async function UpdatePlace(name = "", address, opening_hours, brand, webs
         conn.release();
         return result;
     } catch (err) {
-        console.log(err);
+        console.error(err);
         if (conn) conn.release();
         return null;
     }
@@ -1582,7 +1532,7 @@ export async function DeletePlace(place_id) {
         conn.release();
         return result;
     } catch (err) {
-        console.log(err);
+        console.error(err);
         if (conn) conn.release();
         return null;
     }
@@ -1599,7 +1549,7 @@ export async function GetGeoCategories() {
         conn.release();
         return result;
     } catch (err) {
-        console.log(err);
+        console.error(err);
         if (conn) conn.release();
         return null;
     }
@@ -1616,7 +1566,7 @@ export async function GetGeoCategoryByTag(tag) {
         conn.release();
         return result[0];
     } catch (err) {
-        console.log(err);
+        console.error(err);
         if (conn) conn.release();
         return null;
     }
@@ -1633,7 +1583,7 @@ export async function GetGeoCategoryByID(id) {
         conn.release();
         return result[0];
     } catch (err) {
-        console.log(err);
+        console.error(err);
         if (conn) conn.release();
         return null;
     }
@@ -1641,8 +1591,6 @@ export async function GetGeoCategoryByID(id) {
 
 export async function AddTrip(TripData) {
     var conn;
-    console.log(TripData)
-
     try {
         conn = await pool.getConnection();
 
@@ -1663,7 +1611,7 @@ export async function AddTrip(TripData) {
         conn.release();
         return trip[0];
     } catch (err) {
-        console.log(err);
+        console.error(err);
         if (conn) conn.release();
         return null;
     }
@@ -1683,16 +1631,17 @@ export async function UpdateTrip(TripData) {
             const result_day = await conn.query(`INSERT INTO tripDays (name, date, trip_id) VALUES(?, ?, ?)`, [day.name, day.date, TripData.id]);
             const day_id = result_day.insertId;
 
+
             for (const place of day.activities) {
-                const result_place = await conn.query(`INSERT INTO tripDay_Place (tripDay_id, place_id, reason) VALUES (?, ?, ?)`, [day_id, place.activity_id, place.reasonForActivity]);
+                const result_place = await conn.query(`INSERT INTO tripDay_Place (tripDay_id, place_id, reason) VALUES (?, ?, ?)`, [day_id, place.Activity.id, place.Reason]);
             }
         }
 
-        const trip = await conn.query('SELECT * FROM trips WHERE id = ?', [trip_id]);
+        const trip = await conn.query('SELECT * FROM trips WHERE id = ?', [TripData.id]);
         conn.release();
         return trip[0];
     } catch (err) {
-        console.log(err);
+        console.error(err);
         if (conn) conn.release();
         return null;
     }
@@ -1709,7 +1658,7 @@ export async function DeleteTrip(TripID) {
         conn.release();
         return result;
     } catch (err) {
-        console.log(err);
+        console.error(err);
         if (conn) conn.release();
         return null;
     }
@@ -1728,10 +1677,10 @@ export async function GetTripByID(id) {
 
         const TripDayResult = await conn.query('SELECT * FROM tripDays WHERE trip_id = ?', [trip.id]);
         const days = [];
-        for(const tripDay of TripDayResult) {
+        for (const tripDay of TripDayResult) {
             const tripDayPlaceResult = await conn.query('SELECT * FROM tripDay_Place WHERE tripDay_id = ?', [tripDay.id]);
             const activities = [];
-            for(const tripDayPlace of tripDayPlaceResult) {
+            for (const tripDayPlace of tripDayPlaceResult) {
                 const PlaceResult = await conn.query('SELECT * FROM places WHERE id = ?', [tripDayPlace.place_id]);
                 const tripDayPlaceTemp = {
                     Activity: PlaceResult[0],
@@ -1759,7 +1708,7 @@ export async function GetTripByID(id) {
         conn.release();
         return result;
     } catch (err) {
-        console.log(err);
+        console.error(err);
         if (conn) conn.release();
         return null;
     }
@@ -1774,7 +1723,7 @@ export async function GetTripsByTripReqID(id) {
         const tripResult = await conn.query('SELECT id FROM trips WHERE tripReq_id = ?', [id])
 
         const trips = [];
-        for(const tripID of tripResult) {
+        for (const tripID of tripResult) {
             const trip = await GetTripByID(tripID.id);
             trips.push(trip);
         }
@@ -1782,7 +1731,7 @@ export async function GetTripsByTripReqID(id) {
         conn.release();
         return trips;
     } catch (err) {
-        console.log(err);
+        console.error(err);
         if (conn) conn.release();
         return null;
     }

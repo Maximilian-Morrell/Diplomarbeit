@@ -7,8 +7,7 @@ export default function RegionTable(props) {
 
     function SetSelectedRegion(region) {
         if (currentRegion?.id === region.id) {
-            console.log("Test")
-            selectRegion(null)
+selectRegion(null)
         }
         else {
             selectRegion(region);
@@ -17,8 +16,7 @@ export default function RegionTable(props) {
 
     async function RemoveRegion(region) {
         await DeleteRegion(region.id);
-        console.log(regions)
-        deleteRegion();
+deleteRegion();
     }
 
     return (

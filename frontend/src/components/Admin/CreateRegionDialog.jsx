@@ -19,16 +19,13 @@ export default function CreateRegionDialog(props) {
     };
 
     const handleSave = async () => {
-        console.log("saving")
         try {
             if (region === null) {
                 const regions = await AddNewRegion(formData.name, formData.country);
-                console.log(regions)
                 if (!regions) return;
             }
             else {
                 const regions = await UpdateRegion(formData.name, region.id, formData.country)
-                console.log(regions);
                 if (!regions) return;
             }
 
@@ -45,7 +42,6 @@ export default function CreateRegionDialog(props) {
     React.useEffect(() => {
         const loadCountries = async () => {
             setCountries(await getCountries())
-            console.log("Test");
         }
 
         loadCountries();
@@ -53,7 +49,6 @@ export default function CreateRegionDialog(props) {
 
     React.useEffect(() => {
         if (region != null) {
-            console.log(region)
             setFormData({ name: region.name, country: region.country_id })
         }
     }, [region])

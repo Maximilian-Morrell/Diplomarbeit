@@ -4,10 +4,9 @@ import AttractionsRoundedIcon from '@mui/icons-material/AttractionsRounded';
 import { Card, List, ListItemButton, ListItemText } from "@mui/material";
 
 export default function CT_Activites(props) {
-    const {setSelectedInterests, activities, selectedActivites} = props;
+    const { setSelectedInterests, activities, selectedActivites } = props;
 
     function handleActivitiesSelected(index) {
-        console.log(index)
         setSelectedInterests((prev) =>
             prev.includes(index) ? prev.filter((item) => item !== index) : [...prev, index]
         );

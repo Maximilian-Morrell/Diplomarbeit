@@ -32,25 +32,18 @@ export default function CityEdit(props) {
     const handleKeyDown = async (event) => {
         if (event.target.value != "") {
             const results = await AutoComplete("city", event.target.value);
-            console.log(results);
             setCountryList(results || [""]);
         }
     }
 
     function handlePictureUploadBtn(event) {
         const file = event.target.files[0];
-        
-        console.log(URL.createObjectURL(file))
         setImgData(URL.createObjectURL(file));
         setSelectedFile(file);
-        console.log(file)
-
         if (!file) return;
     }
 
     const handleSave = async () => {
-        console.log("saving")
-
     };
 
     const changeLoadRegions = (event) => {
@@ -58,7 +51,7 @@ export default function CityEdit(props) {
     }
 
     return (
-        <Box sx={{display: "flex"}}>
+        <Box sx={{ display: "flex" }}>
             <Box sx={{ flex: 1, minHeight: 0, m: 1, display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <Autocomplete
                     options={cityList ?? []}
@@ -108,8 +101,8 @@ export default function CityEdit(props) {
                     <Button startIcon={<BackupRoundedIcon></BackupRoundedIcon>} variant="contained" onClick={() => uploadRef.current.click()}>Upload Picture</Button>
                 </>
             </Box>
-            <Box sx={{flex: 0.5, minWidth: 0, justifyContent: "center", alignItems: "center", display: "flex"}}>
-                <img src={ imgData } style={{
+            <Box sx={{ flex: 0.5, minWidth: 0, justifyContent: "center", alignItems: "center", display: "flex" }}>
+                <img src={imgData} style={{
                     maxWidth: "100%",
                     maxHeight: "350px",
                     width: "auto",

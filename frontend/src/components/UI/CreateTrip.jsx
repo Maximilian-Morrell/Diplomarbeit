@@ -58,11 +58,11 @@ export default function CreateTrip(props) {
 
     const handleNext = async () => {
         if (activeStep === steps.length - 1) {
-            console.log("Save")
-            console.log(finalTripData)
             const result = await SaveTrip(finalTripData);
-            if(result != null) {
+
+            if (result != null) {
                 setTripSaveSucces(true);
+                saveTrip()
             }
         }
         let newSkipped = skipped;
@@ -103,7 +103,6 @@ export default function CreateTrip(props) {
     React.useEffect(() => {
         getCities().then((data) => {
             setCities(data)
-            console.log(data)
         });
     }, []);
 
@@ -147,7 +146,6 @@ export default function CreateTrip(props) {
 
     React.useEffect(() => {
         if (tripRequest != null) {
-            console.log(tripRequest)
             setTripReqID(tripRequest.id)
             setIsOld(true);
             setArrivalDate(dayjs(tripRequest.arrival))
@@ -206,10 +204,10 @@ export default function CreateTrip(props) {
 
         >
             <Box sx={{ display: "flex", width: "100%", flexDirection: "row" }}>
-                <DialogTitle sx={{flex: 1 }}>
+                <DialogTitle sx={{ flex: 1 }}>
                     New Trip
                 </DialogTitle>
-                <Button sx={{flex: 0.01 }} color="error" onClick={handleClose}>X</Button>
+                <Button sx={{ flex: 0.01 }} color="error" onClick={handleClose}>X</Button>
             </Box>
 
 
@@ -255,15 +253,12 @@ export default function CreateTrip(props) {
 
                 {activeStep === steps.length ? (
                     <Box>
-                        <Typography sx={{ mt: 2, mb: 1 }}>
-                            All steps completed - you&apos;re finished
+                        <Typography variant="h6" sx={{ mt: 2, mb: 1 }}>
+                            The trip is saved! You can close this Wizard!
                         </Typography>
 
                         <Box sx={{ display: 'flex', flexDirection: 'row', pt: 2 }}>
                             <Box sx={{ flex: '1 1 auto' }} />
-                            <Button onClick={handleReset}>
-                                Reset
-                            </Button>
                         </Box>
                     </Box>
                 ) : (
@@ -366,6 +361,7 @@ export default function CreateTrip(props) {
                                     setSaveGenTripEnabled={setSaveGenTripEnabled}
                                     setFinalTripData={setFinalTripData}
                                     tripReq_id={tripReqID}
+
                                 />
                             )}
                         </Box>

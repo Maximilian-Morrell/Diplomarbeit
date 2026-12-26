@@ -15,7 +15,7 @@ router.get('/AutoComplete', async (req, res) => {
     const data = await response.json();
     const results = data.results;
     const responseData = []
-    for(var result of results) {
+    for (var result of results) {
         const resultObject = {
             name: result.name,
             country: result.country,
@@ -24,7 +24,6 @@ router.get('/AutoComplete', async (req, res) => {
         }
         responseData.push(resultObject);
     }
-    console.log(responseData);
     res.json(responseData);
 })
 

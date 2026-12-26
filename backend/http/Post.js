@@ -17,12 +17,10 @@ router.post('/sign-up', async (req, res) => {
     }
 
     const token = GenerateToken(user);
-    console.log("Generated token:", token);
     res.json({ token: token });
 })
 
 router.post('/log-in', async (req, res) => {
-    console.log(req.body)
     try {
         const { email, password } = req.body;
         const user = await LogIn(email, password);
@@ -30,8 +28,6 @@ router.post('/log-in', async (req, res) => {
         if (!user) {
             return res.status(401).json({ message: 'Invalid credentials' });
         }
-
-        console.log("User logged in:", user);
         const token = GenerateToken(user);
         res.json({ token: token });
     } catch (error) {
@@ -82,7 +78,6 @@ router.post("/country", AuthMiddleware, async (req, res) => {
         const geoIDdata = await geoIDData.json();
         const geoID = geoIDdata.results[0].place_id
         const countries = await AddCountry(name, geoID);
-        console.log(loadStates)
         if (loadStates) {
             await LoadRegions(geoID)
         }
@@ -145,6 +140,7 @@ router.post("/tripRequest", AuthMiddleware, async (req, res) => {
 router.post("/trip", AuthMiddleware, async (req, res) => {
     try {
         const result = await AddTrip(req.body)
+        res.status(200).json({ message: "Success" });
     } catch (error) {
         console.error('Error creating trip', error);
         res.status(500).json({ message: 'Failed to create trip' });

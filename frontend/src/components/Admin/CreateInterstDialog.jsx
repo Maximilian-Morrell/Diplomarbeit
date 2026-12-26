@@ -1,6 +1,6 @@
 import { Box, Button, Dialog, DialogTitle, MenuItem, TextField } from "@mui/material";
 import React from "react";
-import {AddNewInterest, UpdateInterest, } from "../../API/ApiClient";
+import { AddNewInterest, UpdateInterest, } from "../../API/ApiClient";
 
 export default function CreateInterestDialog(props) {
     const { onClose, onInterestCreate, open, interest } = props;
@@ -24,16 +24,13 @@ export default function CreateInterestDialog(props) {
     };
 
     const handleSave = async () => {
-        console.log("saving")
         try {
             if (interest === null) {
                 const interests = await AddNewInterest(formData.name, formData.description);
-                console.log(interests)
                 if (!interests) return;
             }
             else {
                 const interests = await UpdateInterest(formData.name, formData.description, interest.id)
-                console.log(interests);
                 if (!interests) return;
             }
 

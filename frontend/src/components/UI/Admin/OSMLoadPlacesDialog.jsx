@@ -11,8 +11,6 @@ export default function OSMLoadPlacesDialog(props) {
     const [selectedCategory, setSelectedCategory] = React.useState("");
 
     const handleSave = async () => {
-        console.log("saving");
-
         try {
             onOSMLoaded(city.id, [selectedCategory]);
         } catch (error) {

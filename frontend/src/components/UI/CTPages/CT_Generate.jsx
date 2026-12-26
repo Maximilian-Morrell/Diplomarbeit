@@ -21,65 +21,58 @@ export default function CT_Generate(props) {
 
     React.useEffect(() => {
         setStay(dayjs(tripData.depatureFromDestination).startOf("day").diff(dayjs(tripData.arrivalAtDestination).startOf("day"), "day"));
-        
-        if(generatedTrip === null) {
+
+        if (generatedTrip === null) {
             handleGenerate();
             setSaveGenTripEnabled(false)
         }
-        
-        
+
+
 
     }, [tripData])
 
 
     const handleGenerate = async () => {
 
-            try {
-                setLoading(true)
-                console.log("Generating");
+        try {
+            setLoading(true)
+            const data = await generateTrip(tripData);
+            setGeneratedTrip(data.aiResponse.AIResult)
 
-                const data = await generateTrip(tripData);
-                console.log("Test")
-                //console.log(data.aiResponse.AIResult)
-                //setGeneratedTrip(data.aiResponse.AIResult)
-                
-
-                console.log(data.aiResponse)
-                setGeneratedTrip(data.aiResponse)
-                const days = [];
-                for(const day of data.aiResponse.days) {
-                    const activities = [];
-                    for(const activity of day.activities) {
-                        const final_activity = {
-                            activity_id: activity.activity_id,
-                            reasonForActivity: activity.reasonForActivity
-                        }
-                        activities.push(final_activity);
+            const days = [];
+            for (const day of data.aiResponse.AIResult.days) {
+                const activities = [];
+                for (const activity of day.activities) {
+                    const final_activity = {
+                        activity_id: activity.activity_id,
+                        reasonForActivity: activity.reasonForActivity
                     }
-                    const final_day = {
-                        name: day.name,
-                        date: day.date,
-                        activities: activities
-                    }
-                    days.push(final_day)
+                    activities.push(final_activity);
                 }
-
-                const finalData = {
-                    tripName: data.aiResponse.TripName,
-                    description: data.aiResponse.Description,
-                    tripReq_id: tripReq_id,
-                    days: days
+                const final_day = {
+                    name: day.name,
+                    date: day.date,
+                    activities: activities
                 }
-                
-                setFinalTripData(finalData)
-                setLoading(false);
-                
-            } catch (err) {
-                console.error("Error generating trip:", err);
-            } finally {
-                setLoading(false);
-                setSaveGenTripEnabled(true)
+                days.push(final_day)
             }
+
+            const finalData = {
+                tripName: data.aiResponse.AIResult.TripName,
+                description: data.aiResponse.AIResult.Description,
+                tripReq_id: tripReq_id,
+                days: days
+            }
+
+            setFinalTripData(finalData)
+            setLoading(false);
+
+        } catch (err) {
+            console.error("Error generating trip:", err);
+        } finally {
+            setLoading(false);
+            setSaveGenTripEnabled(true)
+        }
     };
 
     const loadingDays = [];

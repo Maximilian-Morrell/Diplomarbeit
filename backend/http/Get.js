@@ -16,7 +16,7 @@ router.get('/', async (req, res) => {
 router.get('/permissions', async (req, res) => {
     const permissions = await GetPermissions();
     res.json(permissions);
-}) 
+})
 
 router.get('/regions', async (req, res) => {
     const regions = await GetRegions(req.query.countCities);
@@ -25,7 +25,7 @@ router.get('/regions', async (req, res) => {
         region.country = country.name;
     }
     res.json(regions);
-}) 
+})
 
 router.get('/regions/country', async (req, res) => {
     const regions = await GetRegionsByCountry(req.query.id);
@@ -34,23 +34,23 @@ router.get('/regions/country', async (req, res) => {
         region.country = country.name;
     }
     res.json(regions);
-}) 
+})
 
 router.get('/types', async (req, res) => {
     const tags = await GetTypes();
     res.json(tags);
-}) 
+})
 
 router.get('/city', async (req, res) => {
     const city = await GetCity(req.query.id);
     res.json(city);
-}) 
+})
 
 router.get('/type', async (req, res) => {
     const id = req.params.id;
     const tags = await GetTypesByID(id);
     res.json(tags);
-}) 
+})
 
 router.get('/countries', async (req, res) => {
     const countries = await GetCountries(req.query.countCities);
@@ -63,44 +63,34 @@ router.get('/countries', async (req, res) => {
 
 router.get('/cities', async (req, res) => {
     const cities = await GetCities();
-    console.log(cities)
     for (const city of cities) {
         const region = await GetRegion(city.region_id);
-        console.log(region)
         const country = await GetCountry(region.country_id)
-        console.log(region.country_id)
         const permission = await GetPermission(city.permission_id)
         city.permission = permission.name;
         city.region = region.name;
         city.country = country.name;
         city.country_id = country.id;
-        console.log(city)
     }
     res.json(cities);
 })
 
 router.get('/cities/region', async (req, res) => {
     const cities = await GetCitiesByRegion(req.query.id);
-    console.log(cities)
     for (const city of cities) {
         const region = await GetRegion(city.region_id);
-        console.log(region)
         const country = await GetCountry(region.country_id)
-        console.log(region.country_id)
         const permission = await GetPermission(city.permission_id)
         city.permission = permission.name;
         city.region = region.name;
         city.country = country.name;
         city.country_id = country.id;
-        console.log(city)
     }
     res.json(cities);
 })
 
 router.get('/city', async (req, res) => {
-    console.log(req.query.id)
     const city = await GetCity(req.query.id);
-    console.log(city);
     const region = await GetRegion(city.region_id);
     city.region = region.name;
     const country = await GetCountry(region.country_id)
@@ -145,7 +135,6 @@ router.get('/me', AuthMiddleware, async (req, res) => {
 
 router.get("/me/permissions", AuthMiddleware, async (req, res) => {
     try {
-        console.log(req.user);
         const user = await GetUser(req.user.id);
 
         res.json({
@@ -244,15 +233,14 @@ router.get("/Geo/Admin/Map", async (req, res) => {
         const lat = req.query.lat;
         const name = req.query.name;
         const geoapifyReq = await fetch(`https://maps.geoapify.com/v1/staticmap?style=osm-bright&width=600&height=400&center=lonlat:${long},${lat}&zoom=12&marker=lonlat:${long},${lat};color:%23ff0000;size:42;text:${name}&apiKey=${process.env.GEOAPIFY_API_KEY}`)
-        
+
         const response = await fetch(geoapifyReq.url);
 
         const buffer = Buffer.from(await response.arrayBuffer());
         const directory = path.join(uploadDir, "AdminMaps");
-        mkdirSync(directory, {recursive: true});
+        mkdirSync(directory, { recursive: true });
         const filename = crypto.randomUUID() + ".jpg"
         writeFileSync(path.join(directory, filename), buffer)
-        console.log("IMG Generated")
         res.json({
             url: `/api/uploads/AdminMaps/${filename}`
         });
@@ -263,10 +251,10 @@ router.get("/Geo/Admin/Map", async (req, res) => {
 
 router.get("/Trips/me", AuthMiddleware, async (req, res) => {
     try {
-        
+
         const TripReqs = await GetTripRequestsByUserId(req.user.id);
         const Trips = [];
-        for(const tripReq of TripReqs) {
+        for (const tripReq of TripReqs) {
             const trips = await GetTripsByTripReqID(tripReq.id);
             const city = await GetCity(tripReq.city_id);
             const TripReq = {
@@ -298,7 +286,7 @@ router.get('/region', async (req, res) => {
     const region = await GetRegion(id)
 
     res.json(region);
-}) 
+})
 
 router.get('/country', async (req, res) => {
     const id = req.query.id;
@@ -306,6 +294,6 @@ router.get('/country', async (req, res) => {
     const region = await GetCountry(id)
 
     res.json(region);
-}) 
+})
 
 export default router;

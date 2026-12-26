@@ -37,8 +37,7 @@ app.use("/ai", AIRouter)
 app.use("/geo", GeoAPIRouter)
 
 app.use('/verify-email', async (req, res) => {
-    console.log("Verification process beginning")
-    const { token } = req.query;
+const { token } = req.query;
 
     if(!token) {
         return res.status(400).send("Invalid verification link.")
@@ -70,13 +69,11 @@ app.use('/verify-email', async (req, res) => {
 
 // Routing
 app.get("/", async (req, res) => {
-    console.log("Testing")
-    res.sendStatus(700);
+res.sendStatus(700);
 });
 
 // Start Server
 app.listen(port, "0.0.0.0", () => {
-    console.log(`Backend running on Port ${port}`);
-    // Check DB
+// Check DB
     CheckDB();
 });

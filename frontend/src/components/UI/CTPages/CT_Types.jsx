@@ -8,7 +8,6 @@ export default function CT_Type({ types, selectedTypes, setSelectedTypes }) {
 
 
     function handleTypeSelected(index) {
-        console.log(index)
         setSelectedTypes((prev) =>
             prev.includes(index) ? prev.filter((item) => item !== index) : [...prev, index]
         );
@@ -26,7 +25,7 @@ export default function CT_Type({ types, selectedTypes, setSelectedTypes }) {
                 </Box>
                 <List>
                     {types.map((type) => (
-                        <Card sx={{m: 1}}>
+                        <Card sx={{ m: 1 }}>
                             <ListItemButton
                                 key={type.id}
                                 selected={selectedTypes.includes(type.id)}

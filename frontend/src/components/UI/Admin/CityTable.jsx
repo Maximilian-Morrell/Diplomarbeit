@@ -6,23 +6,17 @@ import { DeleteCity } from "../../../API/ApiClient";
 export default function CityTable(props) {
 
     const { cities, selectCity, currentCity, deleteCity } = props;
-
-    console.log(cities)
-
     function SetSelectedCity(city) {
         if (currentCity?.id === city.id) {
-            console.log("Test")
             selectCity(null)
         }
         else {
-            console.log(city)
             selectCity(city);
         }
     }
 
     async function RemoveCity(city) {
         await DeleteCity(city.id);
-        console.log(cities)
         deleteCity();
     }
 

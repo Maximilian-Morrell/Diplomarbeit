@@ -39,21 +39,14 @@ router.post("/post/city", AuthMiddleware, async (req, res) => {
 
         const basePath = path.join(uploadDir, "/admin/city")
         await fs.mkdir(basePath, { recursive: true });
-
-
-        console.log(req);
         const fileName = `${randomUUID()}${req.query.fileType}`
         const filePath = path.join(basePath, fileName);
         await fs.writeFile(filePath, Buffer.concat(chunks));
         const imageUrl = path.posix.join("uploads", "admin", "city", fileName);
 
         const oldImageURL = await hasCityImage(cityID)
-        console.log(oldImageURL)
-
         try {
             if (oldImageURL != null) {
-                console.log(oldImageURL.picture_url)
-                console.log(path.join(process.cwd(), oldImageURL.picture_url))
                 await fs.rm(path.join(process.cwd(), oldImageURL.picture_url))
             }
 

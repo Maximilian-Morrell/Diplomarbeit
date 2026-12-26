@@ -54,8 +54,6 @@ export default function AuthDialog({ open, onClose }) {
     const handleSubmit = async () => {
         if (mode === "signup") {
             try {
-                console.log("[AuthDialog] Signing up...");
-
                 const result = await signUp(
                     formData.firstName,
                     formData.lastName,
@@ -88,8 +86,6 @@ export default function AuthDialog({ open, onClose }) {
 
         if (mode === "login") {
             try {
-                console.log("[AuthDialog] Logging in...");
-
                 const result = await logIn(
                     formData.email,
                     formData.password

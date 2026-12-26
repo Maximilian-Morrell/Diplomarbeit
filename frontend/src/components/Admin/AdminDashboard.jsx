@@ -52,7 +52,6 @@ export default function AdminDashboard() {
             setInterests(await getIntersts())
             setPlaces(await getPlaces())
             setGeoCategories(await getGeoCategories())
-            console.log(interests)
             return true;
         } catch (error) {
             console.error("Failed to load data:", error);

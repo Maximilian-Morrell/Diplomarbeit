@@ -4,11 +4,8 @@ import { DeleteType } from "../../../API/ApiClient";
 export default function TypeTable(props) {
 
     const { types = [], selectType, currentType, deleteType } = props;
-
-    console.log(types)
     function SetSelectedType(type) {
         if (currentType?.id === type.id) {
-            console.log("Test")
             selectType(null)
         }
         else {
@@ -18,7 +15,6 @@ export default function TypeTable(props) {
 
     async function RemoveType(type) {
         await DeleteType(type.id);
-        console.log(types)
         deleteType();
     }
 

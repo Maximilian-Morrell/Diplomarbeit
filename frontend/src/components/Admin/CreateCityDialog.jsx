@@ -22,7 +22,6 @@ export default function CreateCityDialog(props) {
     React.useEffect(() => {
         const loadCountries = async () => {
             setCountries(await getCountries())
-            console.log("Test");
         }
 
         loadCountries();
@@ -47,7 +46,6 @@ export default function CreateCityDialog(props) {
     const typeOfCities = ["Village", "Town", "Small Town", "Town", "City", "Metropolitan City", "Capital City"]
 
     const handleSave = async () => {
-        console.log("saving")
         try {
 
             if (city) {
@@ -56,12 +54,10 @@ export default function CreateCityDialog(props) {
                 if (selectedFile != null) {
                     uploadFile("city", city.id, selectedFile)
                 }
-                console.log(cities)
                 if (!cities) return;
             }
             else {
                 const cities = await AddNewCity(formData.name, formData.type, formData.region, formData.description, formData.permission, selectedFile);
-                console.log(cities)
                 if (!cities) return;
             }
 
@@ -72,7 +68,7 @@ export default function CreateCityDialog(props) {
         }
     };
 
-    
+
     const uploadRef = React.useRef(null);
     function handlePictureUploadBtn(event) {
         const file = event.target.files[0];
@@ -85,7 +81,6 @@ export default function CreateCityDialog(props) {
     const handleKeyDown = async (event) => {
         if (event.target.value != "") {
             const results = await AutoComplete("city", event.target.value);
-            console.log(results);
             setCityList(results || [""]);
         }
     }

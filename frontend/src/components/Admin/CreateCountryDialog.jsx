@@ -25,31 +25,26 @@ export default function CreateCountryDialog(props) {
     };
 
     const handleKeyDown = async (event) => {
-        if(event.target.value != "") {
+        if (event.target.value != "") {
             const results = await AutoComplete("country", event.target.value);
-            console.log(results);
             setCountryList(results || [""]);
         }
     }
 
     const handleSave = async () => {
-        console.log("saving")
         try {
             if (country === null) {
                 const geoID = countryList[countryList.findIndex(c => c.name === formData.name)].geoID;
                 const countries = await AddNewCountry(formData.name, geoID, formData.loadRegions);
-                console.log(formData.loadRegions)
-                console.log(countries)
                 if (!countries) return;
                 await onCountryCreated();
                 setFormData({ name: "" })
             }
             else {
                 const countries = await UpdateCountry(formData.name, country.id)
-                console.log(countries);
-                if(!countries) return;
+                if (!countries) return;
                 await onCountryCreated();
-                setFormData({name: ""})
+                setFormData({ name: "" })
             }
 
         } catch (error) {
@@ -86,11 +81,11 @@ export default function CreateCountryDialog(props) {
                     options={countryList.map((country) => country.name)}
                     onKeyDown={handleKeyDown}
                     name="name"
-                    value={formData.name} 
-                    onChange={handleChange} 
-                    label="Name" 
-                    renderInput={(params) => <TextField {...params} label="Name"/>} />
-                <FormControlLabel control={<Switch defaultChecked />} label="Load Regions" onChange={changeLoadRegions}/>
+                    value={formData.name}
+                    onChange={handleChange}
+                    label="Name"
+                    renderInput={(params) => <TextField {...params} label="Name" />} />
+                <FormControlLabel control={<Switch defaultChecked />} label="Load Regions" onChange={changeLoadRegions} />
                 <Button onClick={handleSave}>Save</Button>
             </Box>
         </Dialog>

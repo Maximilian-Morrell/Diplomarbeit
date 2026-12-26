@@ -1,6 +1,6 @@
 import { Box, Button, Dialog, DialogTitle, MenuItem, TextField } from "@mui/material";
 import React from "react";
-import {AddNewType, UpdateType } from "../../API/ApiClient";
+import { AddNewType, UpdateType } from "../../API/ApiClient";
 
 export default function CreateTypeDialog(props) {
     const { onClose, onTypeCreate, open, type } = props;
@@ -24,16 +24,13 @@ export default function CreateTypeDialog(props) {
     };
 
     const handleSave = async () => {
-        console.log("saving")
         try {
             if (type === null) {
                 const types = await AddNewType(formData.name, formData.description);
-                console.log(types)
                 if (!types) return;
             }
             else {
                 const types = await UpdateType(formData.name, formData.description, type.id)
-                console.log(types);
                 if (!types) return;
             }
 

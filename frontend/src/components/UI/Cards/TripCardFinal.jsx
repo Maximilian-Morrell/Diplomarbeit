@@ -16,12 +16,19 @@ import dayjs, { Dayjs } from 'dayjs';
 import { ButtonGroup, ListItem, ListItemText, Paper } from '@mui/material';
 import DeleteForeverRoundedIcon from '@mui/icons-material/DeleteForeverRounded';
 import { useNavigate } from 'react-router-dom';
+import { DeleteTrip } from '../../../API/ApiClient';
 
-export default function TripCardFinal({ TripData, city, TripReq, onClick, selected, isMini = false }) {
+export default function TripCardFinal({ TripData, city, TripReq, onClick, selected, isMini = false, saveTrip }) {
 
     const navigate = useNavigate();
     const handleEditClick = (tripID) => {
         navigate('/trip?id=' + tripID)
+    }
+
+    const handleDeleteClick = async (tripID) => {
+        await DeleteTrip(tripID);
+        navigate("/trips")
+        saveTrip();
     }
 
     return (
@@ -73,7 +80,7 @@ export default function TripCardFinal({ TripData, city, TripReq, onClick, select
 
             <ButtonGroup variant='text' fullWidth>
                 <Button onClick={() => handleEditClick(TripData.id)}>Edit</Button>
-                <Button color='error'><DeleteForeverRoundedIcon></DeleteForeverRoundedIcon>Delete</Button>
+                <Button onClick={() => handleDeleteClick(TripData.id)} color='error'><DeleteForeverRoundedIcon></DeleteForeverRoundedIcon>Delete</Button>
             </ButtonGroup>
 
         </Card>

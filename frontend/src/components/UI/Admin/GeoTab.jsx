@@ -168,8 +168,6 @@ export default function GeoTab(props) {
     const [formData, setFormData] = React.useState({ name: "", loadRegions: true, geoID: "" });
 
     const handleItemSelectionToggle = async (event, itemId = "", isSelected) => {
-        console.log(event)
-
         if (isSelected && itemId.startsWith("C")) {
             setMode("Country")
             setSelectedItemType("Country")
@@ -215,7 +213,6 @@ export default function GeoTab(props) {
             setLastSelectedItem(ids);
             const selectedCity = cities[cities.findIndex(r => r.id == ids)];
             setSelectedItem(selectedCity)
-            console.log(selectedCity)
             setFormData({ name: selectedCity.name, type: selectedCity.type, description: selectedCity.description, permission: selectedCity.permission_id, img: "/api/" + selectedCity.picture_url })
 
             try {
@@ -252,9 +249,6 @@ export default function GeoTab(props) {
                     country.label = country.name;
                     country.children = regions;
                 }));
-
-                console.log("test")
-                console.log(countriesData);
                 setBigList(countriesData);
                 const countr = await getCountries();
                 const regio = await getRegions();
@@ -289,7 +283,6 @@ export default function GeoTab(props) {
 
     const handleAddRegionBtnClick = () => {
         const countryID = parentCountryID || lastSelectedItem;
-        console.log("C-" + countryID)
         apiRef.current.setItemSelection({
             itemId: "C-" + countryID,
             shouldBeSelected: true
@@ -301,7 +294,6 @@ export default function GeoTab(props) {
 
     const handleAddCityBtnClick = () => {
         const regionID = parentRegionID || lastSelectedItem;
-        console.log("R-" + regionID)
         apiRef.current.setItemSelection({
             itemId: "R-" + regionID,
             shouldBeSelected: true
@@ -312,8 +304,6 @@ export default function GeoTab(props) {
     }
 
     const handleSaveBtn = async () => {
-        console.log(formData)
-
         switch (mode) {
             case "Country":
                 await handleSaveCountry();
@@ -334,14 +324,12 @@ export default function GeoTab(props) {
             setLoading(true)
             if (selectedItem === null) {
                 const countries = await AddNewCountry(formData.name, formData.geoID, formData.loadRegions);
-                console.log(countries)
                 if (!countries) return;
                 setFormData({ name: "", geoID: "", loadRegions: true })
                 setCountries(countries)
             }
             else {
                 const countries = await UpdateCountry(formData.name, selectedItem.id)
-                console.log(countries);
                 if (!countries) return;
                 setFormData({ name: "", geoID: "", loadRegions: true })
             }
@@ -357,14 +345,11 @@ export default function GeoTab(props) {
 
             if (selectedItem === null) {
                 const regions = await AddNewRegion(formData.name, parentCountryID);
-                console.log(regions)
                 if (!regions) return;
                 setFormData({ name: "", geoID: "" })
             }
             else {
-                console.log(selectedItem.id)
                 const regions = await UpdateRegion(formData.name, selectedItem.id, parentCountryID)
-                console.log(regions);
                 if (!regions) return;
                 setFormData({ name: "", geoID: "" })
             }
@@ -384,14 +369,11 @@ export default function GeoTab(props) {
 
                 if (selectedFile != null) {
                     uploadFile("city", selectedItem.id, selectedFile)
-                    console.log("Uploading Picture")
                 }
-                console.log(cities)
                 if (!cities) return;
             }
             else {
                 const cities = await AddNewCity(formData.name, formData.type, parentRegionID, formData.description, formData.permission, selectedFile);
-                console.log(cities)
                 if (!cities) return;
             }
 
@@ -402,7 +384,6 @@ export default function GeoTab(props) {
     }
 
     const handleDeleteBtn = async () => {
-        console.log(mode)
         try {
             switch (mode) {
                 case "Country":
@@ -416,7 +397,7 @@ export default function GeoTab(props) {
                     break;
             }
             setMode("Country");
-            setFormData({name: "", loadRegions: true, geoID: ""})
+            setFormData({ name: "", loadRegions: true, geoID: "" })
             setUserMode("Create");
         } catch (err) {
             console.error(err);
@@ -443,7 +424,7 @@ export default function GeoTab(props) {
         }
     }
 
-        const handleDeleteCity = async () => {
+    const handleDeleteCity = async () => {
         try {
 
             await DeleteCity(lastSelectedItem);

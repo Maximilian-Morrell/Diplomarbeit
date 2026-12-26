@@ -4,11 +4,8 @@ import { DeleteType } from "../../../API/ApiClient";
 export default function InterestTable(props) {
 
     const { interests, selectInterest, currentInterest, deleteInterest } = props;
-
-    console.log(interests)
     function SetSelectedType(interest) {
         if (currentInterest?.id === interest.id) {
-            console.log("Test")
             selectInterest(null)
         }
         else {
@@ -18,7 +15,6 @@ export default function InterestTable(props) {
 
     async function RemoveType(interest) {
         await DeleteType(interest.id);
-        console.log(interests)
         deleteInterest();
     }
 

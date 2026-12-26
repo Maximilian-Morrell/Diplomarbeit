@@ -18,15 +18,12 @@ export default function CountryEdit(props) {
     const handleKeyDown = async (event) => {
         if (event.target.value != "") {
             const results = await AutoComplete("country", event.target.value);
-            console.log(results);
-            setCountryList(results || [""]);
+setCountryList(results || [""]);
         }
     }
 
     const handleSave = async () => {
-        console.log("saving")
-
-    };
+};
 
     const changeLoadRegions = (event) => {
         setFormData((previous) => ({ ...previous, loadRegions: event.target.value }));

@@ -16,7 +16,6 @@ export default function MainAccount() {
     useEffect(() => {
         if (!user) return;
         setFormData({ firstName: user.firstName ?? "", lastName: user.lastName ?? "", username: user.username ?? "", email: user.email ?? "", bio: user.bio ?? "", birthDay: user.birthDay ? String(user.birthDay).split("T")[0] : "" });
-        console.log(formData)
     }, [user]);
 
     const handleChange = (event) => {

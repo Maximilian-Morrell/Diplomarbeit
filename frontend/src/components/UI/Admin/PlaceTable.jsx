@@ -338,10 +338,6 @@ export default function PlaceTable() {
 
                 const GroupedPlaceTypes = Object.entries(MainCategories).map(
                     ([mainCategory, subcategories]) => {
-
-                        console.log(mainCategory);
-                        console.log('Main category icon:', getIconFromIconTXT(mainCategory));
-
                         return {
                             id: `main-${mainCategory}`,
                             icon: mainCategory,
@@ -398,7 +394,7 @@ export default function PlaceTable() {
     }, [places]);
 
     const [lastSelectedItem, setLastSelectedItem] = React.useState(null);
-    const [formData, setFormData] = React.useState({name: "", brand: "", url: "", suburb: "", address: ""})
+    const [formData, setFormData] = React.useState({ name: "", brand: "", url: "", suburb: "", address: "" })
     const [mode, setMode] = React.useState("Create")
     const [lastSelectedCity, setLastSelectedCity] = React.useState(null);
     const [lastCenter, setLastCenter] = React.useState([0.0000, 0.0000]);
@@ -445,16 +441,10 @@ export default function PlaceTable() {
             const result = await LoadPlacesFromOpenStreetMap(cityId, cat, offset);
 
             localStorage.setItem(storageKey, result.nextOffset);
-            console.log(result.places[0].places)
-
             const test = await getPlacesByCityAndCategory(cityId, catID);
             setPlaces(test);
 
             setMarkerPlaces(test)
-
-            console.log("Loaded places:", result.places);
-
-
         } catch (err) {
             console.error(err);
         }
@@ -464,7 +454,6 @@ export default function PlaceTable() {
         const ManageMarkers = () => {
             const markers = []
             for (var item of MarkerPlaces) {
-                console.log(item)
                 const marker = {
                     id: item.id,
                     name: item.name,
@@ -484,7 +473,7 @@ export default function PlaceTable() {
         }
         else if (selectedPlace.id == place.id) {
             setSelectedPlace(null)
-            setFormData({name: "", brand: "", url: "", suburb: "", address: ""})
+            setFormData({ name: "", brand: "", url: "", suburb: "", address: "" })
             setMarkerPlaces(places)
             setZoom(9)
 
@@ -501,7 +490,7 @@ export default function PlaceTable() {
     function placeSelect(place) {
         const tempList = [];
         tempList.push(place);
-        setFormData({name: place.name, brand: place.brand, url: place.website, suburb: place.suburb, address: place.address})
+        setFormData({ name: place.name, brand: place.brand, url: place.website, suburb: place.suburb, address: place.address })
         setMarkerPlaces(tempList)
         setSelectedPlace(place)
         setLastCenter([place.latitude, place.longitude])
@@ -533,7 +522,7 @@ export default function PlaceTable() {
             </Paper>
             <Paper sx={{ flex: 0.5, p: 1, display: "flex" }}>
                 <Box sx={{ ml: 0.5, display: "flex", flexDirection: "column", flex: 1 }}>
-                    <Box sx={{ flex: 1, display: "flex", flexDirection: "column", mb: 1}}>
+                    <Box sx={{ flex: 1, display: "flex", flexDirection: "column", mb: 1 }}>
                         <TextField fullWidth label="Name" name="name" sx={{ flex: 1 }} value={formData.name}></TextField>
                         <TextField fullWidth label="Brand" name="brand" sx={{ flex: 1 }} value={formData.brand}></TextField>
                         <TextField fullWidth label="URL" name="url" sx={{ flex: 1 }} value={formData.url}></TextField>
