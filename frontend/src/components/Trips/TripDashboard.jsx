@@ -104,23 +104,16 @@ export default function TripDashboard() {
                 </Box>
                 <Box>
                     <TabPanel value="0" tabIndex={0} sx={{ height: '750px', overflowY: 'auto', boxSizing: 'border-box' }}>
-                        <Box>
+                        <List>
                             {plannedTrips.filter(t => t.trips.length > 0).map(trip => (
-                                <Box elevation={3} sx={{ p: 0.5 }}>
-                                    <Typography sx={{ fontWeight: "bold" }} variant='h2'>{trip.city.name + " "}
-                                        {new Date(trip.tripReq.depature).toLocaleDateString('de-AT', {
-                                            month: 'long'
-                                        }) + " "}
-                                        {new Date(trip.tripReq.depature).getFullYear()}
-                                    </Typography>
-                                    <List>
-                                        {trip.trips.map(tripData => (
-                                            <TripCardFinal city={trip.city} TripData={tripData} TripReq={trip.tripReq} saveTrip={handleDelete}></TripCardFinal>
-                                        ))}
-                                    </List>
-                                </Box>
+                               <> {
+                                    trip.trips.map(tripData => (
+                                        <TripCardFinal city={trip.city} TripData={tripData} TripReq={trip.tripReq} saveTrip={handleDelete}></TripCardFinal>
+                                    ))
+                                }
+                                </>
                             ))}
-                        </Box>
+                        </List>
                     </TabPanel>
                     <TabPanel value="1" tabIndex={0} sx={{ height: '750px', overflowY: 'auto', boxSizing: 'border-box' }}>
                         <List Type={1} >
