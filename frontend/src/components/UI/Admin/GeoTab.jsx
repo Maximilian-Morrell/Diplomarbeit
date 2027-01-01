@@ -1,5 +1,5 @@
 import { Box, Button, ButtonGroup, CircularProgress, Divider, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Typography } from "@mui/material";
-import { AddNewCity, AddNewCountry, AddNewRegion, DeleteCity, DeleteCountry, DeleteRegion, getCities, getCitiesByRegion, getCountries, getRegionsByCountry, UpdateCity, UpdateCountry, UpdateRegion, uploadFile } from "../../../API/ApiClient";
+import { AddNewCity, AddNewCountry, AddNewRegion, DeleteCity, DeleteCountry, DeleteRegion, getCities, getCitiesByRegion, getCountries, getRegionsByCountry, getSuburbs, getSuburbsByCity, UpdateCity, UpdateCountry, UpdateRegion, uploadFile } from "../../../API/ApiClient";
 import { RichTreeView, TreeItemCheckbox, TreeItemIconContainer, useRichTreeViewApiRef, useTreeItem, useTreeItemModel } from "@mui/x-tree-view";
 import { TreeItemIcon } from '@mui/x-tree-view/TreeItemIcon';
 import { TreeItemDragAndDropOverlay } from '@mui/x-tree-view/TreeItemDragAndDropOverlay';
@@ -112,9 +112,11 @@ export const TreeItemRoot = styled('li')(({ theme }) => ({
 }));
 
 const CustomTreeItem = React.forwardRef(function CustomTreeItem(props, ref) {
-    const { id, itemId, label, disabled, children, ...other } = props;
+    const { id, itemId, label, children, ...other } = props;
 
-    const { getContextProviderProps, getRootProps, getContentProps, getIconContainerProps, getCheckboxProps, getLabelProps, getGroupTransitionProps, getDragAndDropOverlayProps, status } = useTreeItem({ id, itemId, children, label, disabled, rootRef: ref });
+    const isSuburb = itemId.startsWith("S-");
+
+    const { getContextProviderProps, getRootProps, getContentProps, getIconContainerProps, getCheckboxProps, getLabelProps, getGroupTransitionProps, getDragAndDropOverlayProps, status } = useTreeItem({ id, itemId, children, label, disabled: isSuburb, rootRef: ref });
 
     const item = useTreeItemModel(itemId);
 
@@ -126,11 +128,17 @@ const CustomTreeItem = React.forwardRef(function CustomTreeItem(props, ref) {
     return (
         <TreeItemProvider {...getContextProviderProps()}>
             <TreeItemRoot {...getRootProps(other)}>
-                <TreeItemContent {...getContentProps()}>
+                <TreeItemContent {...getContentProps()}
+                sx={{...(isSuburb && {
+                    pointerEvents: "none",
+                    
+                    cursor: "default",
+                    opacity: 0.8
+                })}}>
                     <TreeItemIconContainer {...getIconContainerProps()}>
                         <TreeItemIcon status={status} />
                     </TreeItemIconContainer>
-                    <TreeItemCheckbox {...getCheckboxProps()} />
+                    <TreeItemCheckbox {...getCheckboxProps()}/>
                     <CustomLabel
                         {...getLabelProps({
                             icon,
@@ -156,6 +164,7 @@ export default function GeoTab(props) {
     const [countries, setCountries] = React.useState([]);
     const [regions, setRegions] = React.useState([]);
     const [cities, setCities] = React.useState([])
+    const [suburbs, setSuburbs] = React.useState([])
     const [selectedItem, setSelectedItem] = React.useState(null);
     const [loading, setLoading] = React.useState(false);
 
@@ -220,6 +229,13 @@ export default function GeoTab(props) {
             } catch (error) {
                 console.error(error);
             }
+        } else if(isSelected && itemId.startsWith("S")) {
+            const cityParent = apiRef.current.getParentId(itemId);
+            apiRef.current.setItemSelection({
+                itemId: cityParent,
+                keepExistingSelection: false,
+                shouldBeSelected: false
+            })
         };
     }
 
@@ -233,11 +249,20 @@ export default function GeoTab(props) {
 
                     await Promise.all(regions.map(async (region) => {
                         const cities = await getCitiesByRegion(region.id);
-                        cities.map((city) => {
+                        
+                        await Promise.all(cities.map(async (city) => {
+
+                            const suburbs = await getSuburbsByCity(city.id);
+                            suburbs.map(suburb => {
+                                suburb.label = suburb.name;
+                                suburb.oldID = suburb.id;
+                                suburb.id = "S-" + suburb.id;
+                            })
                             city.label = city.name;
                             city.oldID = city.id;
                             city.id = "c-" + city.id;
-                        })
+                            city.children = suburbs;
+                        }))
                         region.label = region.name;
                         region.oldID = region.id;
                         region.id = "R-" + region.id;
@@ -253,11 +278,13 @@ export default function GeoTab(props) {
                 const countr = await getCountries();
                 const regio = await getRegions();
                 const citie = await getCities();
+                const suburb = await getSuburbs();
 
-
+                
                 setCountries(countr);
                 setRegions(regio);
                 setCities(citie);
+                setSuburbs(suburb);
 
             } catch (err) {
                 console.error(err);
@@ -447,6 +474,7 @@ export default function GeoTab(props) {
                     onItemSelectionToggle={handleItemSelectionToggle}
                     domStructure="nested"
                     apiRef={apiRef}
+                    isItemDisabled={(item) => item.id.startsWith("S-")}
                 ></RichTreeView>
                 <Divider orientation="horizontal"></Divider>
                 <ButtonGroup fullWidth variant="outlined" sx={{ p: 1 }}>

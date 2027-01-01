@@ -40,6 +40,7 @@ router.post("/city", AuthMiddleware, async (req, res) => {
     try {
         const { name, type, region, description, permission } = req.body;
         const city = await AddCity(name, type, region, description, permission);
+        console.log(city);
         res.json({ city: city });
     } catch (error) {
         console.error('Error creating city:', error);

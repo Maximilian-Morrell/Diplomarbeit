@@ -4,7 +4,6 @@ import Home from "./Pages/Home"
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Account from "./Pages/Account";
 import MainLayout from "./MainLayout";
-import AboutUs from "./Pages/AboutUs";
 import Admin from "./Pages/Admin";
 
 import { LocalizationProvider } from '@mui/x-date-pickers';
@@ -21,7 +20,6 @@ function App() {
         <Routes>
           <Route element={<MainLayout></MainLayout>}>
             <Route path="/" element={<Home></Home>}></Route>
-            <Route path="/AboutUs" element={<AboutUs></AboutUs>}></Route>
 
             <Route element={<ProtectedRoute requiredPermissions={["User"]}></ProtectedRoute>}>
               <Route path="/trips" element={<Trips></Trips>}></Route>

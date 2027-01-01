@@ -62,6 +62,21 @@ export async function CheckDB() {
             FOREIGN KEY (permission_id)
                 REFERENCES permissions(id)
                 ON DELETE SET DEFAULT)`);
+
+        await con.query(`
+            CREATE TABLE IF NOT EXISTS suburbs (
+            id INT AUTO_INCREMENT PRIMARY KEY NOT NULL,
+            name VARCHAR(255) NOT NULL,
+            geoID VARCHAR(255) NOT NULL UNIQUE,
+            latitude DECIMAL(10, 8) NOT NULL,
+            longitude DECIMAL(11, 8) NOT NULL,
+            city_id INT NOT NULL,
+            
+            FOREIGN KEY (city_id)
+                REFERENCES cities(id)
+                ON DELETE CASCADE
+            )`)
+
         await con.query(`
             CREATE TABLE IF NOT EXISTS users (
             id int AUTO_INCREMENT PRIMARY KEY NOT NULL,
@@ -126,11 +141,11 @@ export async function CheckDB() {
                 ('Aquariums', 'Aquatic Attractions', 'entertainment.aquarium'),
                 ('Bowling alleys', 'Gaming & Entertainment', 'entertainment.bowling_alley'),
                 ('Cinemas', 'Performing Arts & Cinema', 'entertainment.cinema'),
-                ('Galleries', 'Art Galleries', 'entertainment.gallery'),
+                ('Galleries', 'Art Galleries', 'entertainment.culture.gallery'),
                 ('Theatres', 'Performing Arts & Cinema', 'entertainment.theatres'),
                 ('Escape rooms', 'Entertainment & Attractions', 'entertainment.escape_game'),
                 ('Miniature golf', 'Golf', 'entertainment.miniature_golf'),
-                ('Museums', 'Museums & Heritage', 'entertainment.museums'),
+                ('Museums', 'Museums & Heritage', 'entertainment.museum'),
                 ('Planetarium', 'Museums & Heritage', 'entertainment.planetarium'),
                 ('Theme parks', 'Entertainment & Attractions', 'entertainment.theme_park'),
                 ('Water parks', 'Swimming & Water Parks', 'entertainment.water_park'),
@@ -178,6 +193,7 @@ export async function CheckDB() {
             latitude DECIMAL(10, 8) NOT NULL,
             longitude DECIMAL(11, 8) NOT NULL,
             address VARCHAR(255) NOT NULL,
+            suburb_id INT,
             suburb VARCHAR(255),
             opening_hours VARCHAR(255),
             brand VARCHAR(255),
@@ -188,6 +204,9 @@ export async function CheckDB() {
 
             FOREIGN KEY (city_id) 
                 REFERENCES cities(id)
+                ON DELETE CASCADE,
+            FOREIGN KEY (suburb_id) 
+                REFERENCES suburbs(id)
                 ON DELETE CASCADE,
             FOREIGN KEY (category_id) 
                 REFERENCES geocategories(id)
@@ -385,6 +404,44 @@ export async function GetCities() {
     return null;
 }
 
+export async function GetSuburbs() {
+    var conn;
+
+    try {
+        conn = await pool.getConnection();
+
+        const rows = await conn.query('SELECT * FROM suburbs');
+
+        conn.release();
+        return rows;
+    } catch (err) {
+        console.error(err)
+        if (conn) conn.release();
+        return null;
+    }
+
+    return null;
+}
+
+export async function GetSuburbByNameAndCityID(name, city_id) {
+    var conn;
+
+    try {
+        conn = await pool.getConnection();
+
+        const rows = await conn.query('SELECT * FROM suburbs WHERE name = ? AND city_id = ?', [name, city_id]);
+
+        conn.release();
+        return rows[0];
+    } catch (err) {
+        console.error(err)
+        if (conn) conn.release();
+        return null;
+    }
+
+    return null;
+}
+
 export async function GetCitiesByRegion(id) {
     var conn;
 
@@ -392,6 +449,25 @@ export async function GetCitiesByRegion(id) {
         conn = await pool.getConnection();
 
         const rows = await conn.query('SELECT * FROM cities WHERE region_id = ?', [id]);
+
+        conn.release();
+        return rows;
+    } catch (err) {
+        console.error(err)
+        if (conn) conn.release();
+        return null;
+    }
+
+    return null;
+}
+
+export async function GetSuburbsByCity(id) {
+    var conn;
+
+    try {
+        conn = await pool.getConnection();
+
+        const rows = await conn.query('SELECT * FROM suburbs WHERE city_id = ?', [id]);
 
         conn.release();
         return rows;
@@ -422,6 +498,26 @@ export async function GetCity(id) {
 
     return null;
 }
+
+export async function GetSuburb(id) {
+    var conn;
+
+    try {
+        conn = await pool.getConnection();
+
+        const rows = await conn.query('SELECT * FROM suburbs WHERE id = ?', [id]);
+
+        conn.release();
+        return rows[0];
+    } catch (err) {
+        console.error(err)
+        if (conn) conn.release();
+        return null;
+    }
+
+    return null;
+}
+
 
 export async function AddUser(firstName, lastName, email, birthDay, username, password) {
     var conn;
@@ -916,6 +1012,35 @@ async function getCityLocation(name, countryName) {
     return resultData;
 }
 
+async function addSuburbs(geoID, city_id) {
+    var conn;
+    try {
+        const cityGeoData = await fetch(`https://api.geoapify.com/v1/boundaries/consists-of?id=${geoID}&boundary=administrative&sublevel=1&apiKey=${process.env.GEOAPIFY_API_KEY}`, {
+            method: "GET",
+            headers: {
+                "User-Agent": "HolidayCityPlanerAdmin/1.0"
+            }
+        })
+        conn = await pool.getConnection();
+        const data = await cityGeoData.json();
+        for (const suburb of data.features) {
+            console.log(suburb);
+            const result = await conn.query(`INSERT INTO suburbs (name, geoID, latitude, longitude, city_id) VALUES (?, ?, ?, ?, ?)`, [suburb.properties.name_other.short_name || suburb.properties.name, suburb.properties.place_id, suburb.geometry.coordinates[1], suburb.geometry.coordinates[0], city_id]);
+        }
+
+        const suburbs = await conn.query('SELECT * FROM suburbs WHERE geoID = ?', [geoID]);
+        conn.release();
+        return suburbs;
+    } catch (err) {
+        console.error("Error with saving suburbs!", err);
+        if (conn) conn.release();
+        return;
+    }
+
+
+
+}
+
 export async function AddCity(name, type, region, description, permission) {
     var conn;
 
@@ -926,6 +1051,7 @@ export async function AddCity(name, type, region, description, permission) {
     try {
         conn = await pool.getConnection();
         const result = await conn.query(`INSERT INTO cities (name, type, description, region_id, permission_id, latitude , longitude, geoID) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, [name, type, description, region, permission, cityData.coordinates[0], cityData.coordinates[1], cityData.place_id]);
+        const suburbs = await addSuburbs(cityData.place_id, result.insertId);
         conn.release()
         return Number(result.insertId);
     } catch (err) {
@@ -1481,13 +1607,13 @@ export async function GetPlacesForList() {
     }
 }
 
-export async function AddPlace(name = "", address, opening_hours, brand, website, place_id, city_id, suburb, category_id, long, lat) {
+export async function AddPlace(name = "", address, opening_hours, brand, website, place_id, city_id, suburb, suburb_id, category_id, long, lat) {
     var conn;
 
     try {
         conn = await pool.getConnection();
 
-        const result = await conn.query(`INSERT INTO places (name, address, opening_hours, brand, website, place_id, city_id, suburb, category_id, longitude, latitude) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [name, address, opening_hours, brand, website, place_id, city_id, suburb, category_id, long, lat]);
+        const result = await conn.query(`INSERT INTO places (name, address, opening_hours, brand, website, place_id, city_id, suburb, suburb_id, category_id, longitude, latitude) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [name, address, opening_hours, brand, website, place_id, city_id, suburb, suburb_id, category_id, long, lat]);
 
         conn.release();
         return result;

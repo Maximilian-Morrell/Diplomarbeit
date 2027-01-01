@@ -19,25 +19,42 @@ export default function CT_Finalise(props) {
 
     const { city, numberOfAdults, numberOfTeens, numberOfChildren, depatureDate, arrivalDate, selectedTypes, types, selectedActivites, activities, remarks, isOld, tripRequestID, saveTrip, setTripReqID } = props;
     const [saved, setSaved] = React.useState(false);
+    const isSaving = React.useRef(false);
 
     const saveTripRequest = async () => {
-        const tripRequest = {
-            id: tripRequestID || null,
-            city: city.id,
-            arrival: arrivalDate,
-            depature: depatureDate,
-            adults: numberOfAdults,
-            teens: numberOfTeens,
-            children: numberOfChildren,
-            remarks: remarks,
-            types: selectedTypes,
-            interests: selectedActivites
-        }
-        setSaved(true);
-        const tripReq = await SaveTripRequest(tripRequest);
-        setTripReqID(tripReq.id)
+        if (isSaving.current) return;
 
-    }
+        isSaving.current = true;
+
+        try {
+            const tripRequest = {
+                id: tripRequestID,
+                city: city.id,
+                arrival: arrivalDate,
+                depature: depatureDate,
+                adults: numberOfAdults,
+                teens: numberOfTeens,
+                children: numberOfChildren,
+                remarks,
+                types: selectedTypes,
+                interests: selectedActivites
+            };
+
+            const result = await SaveTripRequest(tripRequest);
+
+            if (!tripRequestID) {
+                setTripReqID(result.id);
+            }
+
+            setSaved(true);
+
+        } catch (error) {
+            console.error("Could not save trip request:", error);
+        } finally {
+            isSaving.current = false;
+        }
+    };
+    
     const handleClose = (event, reason) => {
         setSaved(false);
         saveTrip()

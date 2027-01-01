@@ -16,16 +16,22 @@ export default function CT_Generate(props) {
 
     const { tripData, onResult, setTripData, setSaveGenTripEnabled, setFinalTripData, tripReq_id } = props;
     const [loading, setLoading] = React.useState(false);
+    const hasFired = React.useRef(false);
     const [stay, setStay] = React.useState(1);
     const [generatedTrip, setGeneratedTrip] = React.useState(null);
 
     React.useEffect(() => {
+
+        if (hasFired.current) return;
+        hasFired.current = true;
         setStay(dayjs(tripData.depatureFromDestination).startOf("day").diff(dayjs(tripData.arrivalAtDestination).startOf("day"), "day"));
 
         if (generatedTrip === null) {
             handleGenerate();
             setSaveGenTripEnabled(false)
         }
+
+
 
 
 
@@ -37,10 +43,11 @@ export default function CT_Generate(props) {
         try {
             setLoading(true)
             const data = await generateTrip(tripData);
-            setGeneratedTrip(data.aiResponse.AIResult)
+            console.log(data.aiResponse);
+            setGeneratedTrip(data.aiResponse)
 
             const days = [];
-            for (const day of data.aiResponse.AIResult.days) {
+            for (const day of data.aiResponse.days) {
                 const activities = [];
                 for (const activity of day.activities) {
                     const final_activity = {
@@ -58,8 +65,8 @@ export default function CT_Generate(props) {
             }
 
             const finalData = {
-                tripName: data.aiResponse.AIResult.TripName,
-                description: data.aiResponse.AIResult.Description,
+                tripName: data.aiResponse.TripName,
+                description: data.aiResponse.Description,
                 tripReq_id: tripReq_id,
                 days: days
             }
@@ -72,17 +79,19 @@ export default function CT_Generate(props) {
         } finally {
             setLoading(false);
             setSaveGenTripEnabled(true)
+            hasFired.current = false;
         }
     };
 
     const loadingDays = [];
-    for (let i = 0; i <= stay; i++) {
+    for (let i = 0; i < stay; i++) {
+        console.log(generatedTrip);
         loadingDays.push(
             <Paper elevation={3} spacing={1} sx={{ padding: 1, display: "flex", flexDirection: "column", width: "49%" }}>
                 {i == 0 ? (
                     <Typography variant="overline">Arrival - {dayjs(tripData.arrivalAtDestination).add(i, "day").format("DD.MM.YYYY")}</Typography>
-                ) : i == stay ? (
-                    <Typography variant="overline">Depature - {dayjs(tripData.arrivalAtDestination).add(i, "day").format("DD.MM.YYYY")}</Typography>
+                ) : i == stay - 1 ? (
+                    <Typography variant="overline">Last full Day - {dayjs(tripData.arrivalAtDestination).add(i, "day").format("DD.MM.YYYY")}</Typography>
                 ) : (
                     <Typography variant="overline">{dayjs(tripData.arrivalAtDestination).add(i, "day").format("DD.MM.YYYY")}</Typography>
                 )}
@@ -90,11 +99,11 @@ export default function CT_Generate(props) {
                 {loading ? (
                     <Skeleton variant="rounded" height={150}></Skeleton>
                 ) : (
-                    generatedTrip?.days[i].activities.map((activity) => (
+                    generatedTrip?.days[i]?.activities?.map((activity) => (
                         <Paper sx={{ m: 0.5, p: 1 }}>
-                            <Typography variant="overline">{activity.type}</Typography>
-                            <Typography variant="h6">{activity.name}</Typography>
-                            <Typography variant="body1">{activity.reasonForActivity}</Typography>
+                            <Typography variant="overline">{activity?.type}</Typography>
+                            <Typography variant="h6">{activity?.name}</Typography>
+                            <Typography variant="body1">{activity?.reasonForActivity}</Typography>
                         </Paper>
 
                     ))

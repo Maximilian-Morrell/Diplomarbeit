@@ -1,5 +1,13 @@
 import { Box, Button, ButtonGroup, CardMedia, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from "@mui/material";
-import { getCities, getGeoCategories, getPlaceMapForAdmin, getPlacesByCityAndCategory, LoadPlacesFromOpenStreetMap } from "../../../API/ApiClient";
+import {
+    getCities,
+    getSuburbsByCity,
+    getGeoCategories,
+    getPlaceMapForAdmin,
+    getPlacesByCityAndCategory,
+    LoadPlacesFromOpenStreetMap,
+    getSuburb
+} from "../../../API/ApiClient";
 import { RichTreeView } from '@mui/x-tree-view/RichTreeView';
 import { styled, alpha } from '@mui/material/styles';
 import { TreeItemIcon } from '@mui/x-tree-view/TreeItemIcon';
@@ -281,6 +289,7 @@ export default function PlaceTable() {
 
     const [PlaceTypes, setPlaceTypes] = React.useState([]);
     const [Cities, setCities] = React.useState([])
+    const [Suburbs, setSuburbs] = React.useState([])
     const [places, setPlaces] = React.useState([]);
     const [currentMarkers, setMarkers] = React.useState([]);
 
@@ -362,25 +371,44 @@ export default function PlaceTable() {
                 ).filter(category => category.children.length > 0);
 
                 // Create city tree items
-                const Cities = LoadCities.map(city => ({
-                    ...city,
-                    originalId: city.id,
-                    icon: "City",
-                    id: `City-${city.id}`,
-                    label: city.name,
-                    children: GroupedPlaceTypes.map(category => ({
-                        ...category,
-                        id: `city-${city.id}-${category.id}`,
-                        children: category.children.map(group => ({
-                            ...group,
-                            id: `city-${city.id}-${group.id}`,
-                            children: group.children.map(type => ({
-                                ...type,
-                                id: `F${city.id},${type.id}`
+                // Create city tree items
+                const Cities = await Promise.all(
+                    LoadCities.map(async (city) => {
+
+                        const suburbs = await getSuburbsByCity(city.id);
+
+                        const SuburbItems = suburbs.map(suburb => ({
+                            id: `S-${city.id},${suburb.id}`,
+                            label: suburb.name,
+                            icon: "Suburb",
+                            originalId: suburb.id,
+                            children: GroupedPlaceTypes.map(category => ({
+                                ...category,
+                                id: `c-${city.id},${suburb.id},${category.id}`,
+
+                                children: category.children.map(group => ({
+                                    ...group,
+                                    id: `s-${city.id}-${suburb.id}-${group.id}`,
+
+                                    children: group.children.map(type => ({
+                                        ...type,
+                                        id: `F${city.id},${suburb.id},${type.id}`
+                                    }))
+                                }))
                             }))
-                        }))
-                    }))
-                }));
+                        }));
+                        setSuburbs(SuburbItems);
+
+                        return {
+                            ...city,
+                            originalId: city.id,
+                            icon: "City",
+                            id: `C-${city.id}`,
+                            label: city.name,
+                            children: SuburbItems
+                        };
+                    })
+                );
 
                 setPlaceTypes(LoadPlaceTypes);
                 setCities(Cities);
@@ -405,40 +433,75 @@ export default function PlaceTable() {
 
     const handleItemSelectionToggle = async (event, itemId = "", isSelected) => {
         if (isSelected && itemId.startsWith("F")) {
-            const ids = itemId.substring(1).split(',')
+
+            const ids = itemId.substring(1).split(",");
+            const cityId = ids[0];
+            const suburbId = ids[1];
+            const categoryId = ids[2];
+
             setLastSelectedItem(ids);
 
             try {
-                const test = await getPlacesByCityAndCategory(ids[0], ids[1])
-                setPlaces(test);
-                setMarkerPlaces(test)
-                const city = Cities.find(c => c.originalId == ids[0]);
+                const result = await getPlacesByCityAndCategory(
+                    cityId,
+                    categoryId
+                );
 
-                const coordinates = [Number(city.latitude), Number(city.longitude)]
-                setLastCenter(coordinates)
+                const suburb = Cities
+                    .find(c => c.originalId == cityId)
+                    ?.children.find(s => s.originalId == suburbId);
+
+                const filteredPlaces = result.filter(
+                    place => place.suburb === suburb.label
+                );
+
+                setPlaces(filteredPlaces);
+                setMarkerPlaces(filteredPlaces);
+
+
+
             } catch (error) {
                 console.error(error);
             }
-        }
-        else if (isSelected && itemId.startsWith("C")) {
-            const id = itemId.substring(itemId.lastIndexOf("-") + 1);
-            const city = Cities.find(c => c.originalId == id);
-
-            const coordinates = [Number(city.latitude), Number(city.longitude)]
-            setLastCenter(coordinates)
+        } else if (isSelected && itemId.startsWith("C")) {
+            const ids = itemId.substring(2).split(",");
+            const cityId = ids[0];
+            const city = Cities.find(c => c.originalId == cityId);
+            console.log(ids)
+            setLastCenter([
+                Number(city.latitude),
+                Number(city.longitude)
+            ]);
+            setZoom(9)
+        } else if (isSelected && itemId.startsWith("S")) {
+            const ids = itemId.substring(2).split(",");
+            const suburbID = ids[1];
+            const suburbData = await getSuburb(suburbID);
+            console.log(suburbData)
+            setLastCenter([
+                Number(suburbData.latitude),
+                Number(suburbData.longitude)
+            ]);
+            setZoom(11)
         }
     };
 
     const loadFromOSM = async (event, itemId = "", isSelected) => {
-        const cityId = lastSelectedItem[0];
-        const cat = PlaceTypes[lastSelectedItem[1] - 1].geoapify_category;
-        const catID = PlaceTypes[lastSelectedItem[1] - 1].id
+        const suburbID = lastSelectedItem[1];
+        const cityId = lastSelectedItem[0]
+        const catID = lastSelectedItem[2];
 
-        const storageKey = `osmOffset_${cityId}_${cat}`;
+        const cat = PlaceTypes.find(
+            type => type.id == catID
+        ).geoapify_category
+
+        console.log(suburbID)
+
+        const storageKey = `osmOffset_${suburbID}_${cat}`;
         const offset = Number(localStorage.getItem(storageKey)) || 0;
 
         try {
-            const result = await LoadPlacesFromOpenStreetMap(cityId, cat, offset);
+            const result = await LoadPlacesFromOpenStreetMap(suburbID, cat, offset);
 
             localStorage.setItem(storageKey, result.nextOffset);
             const test = await getPlacesByCityAndCategory(cityId, catID);

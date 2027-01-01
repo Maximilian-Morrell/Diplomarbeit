@@ -1,5 +1,5 @@
 import express from 'express'
-import { GetCities, GetCountries, GetCountry, GetCity, GetUser, newVerificationEMail, GetPermissions, GetPermission, GetRegions, GetRegionsByCountry, GetUsers, GetRegion, GetTypes, GetTypesByID, GetInterests, GetInterest, GetPlacesForList, GetGeoCategories, GetPlacesByCityAndCategory, GetCitiesByRegion, GetTripRequestsByUserId, GetTripsByTripReqID, GetTripByID } from '../db/dbServer.js';
+import { GetCities, GetCountries, GetCountry, GetCity, GetUser, newVerificationEMail, GetPermissions, GetPermission, GetRegions, GetRegionsByCountry, GetUsers, GetRegion, GetTypes, GetTypesByID, GetInterests, GetInterest, GetPlacesForList, GetGeoCategories, GetPlacesByCityAndCategory, GetCitiesByRegion, GetTripRequestsByUserId, GetTripsByTripReqID, GetTripByID, GetSuburbsByCity, GetSuburbs, GetSuburb } from '../db/dbServer.js';
 import { AuthMiddleware } from '../middleware/authMiddleware.js'
 import path from "path";
 import crypto from "crypto";
@@ -87,6 +87,39 @@ router.get('/cities/region', async (req, res) => {
         city.country_id = country.id;
     }
     res.json(cities);
+})
+
+router.get('/suburb', async (req, res) => {
+    const suburb = await GetSuburb(req.query.id);
+    res.json(suburb);
+})
+
+router.get('/suburbs', async (req, res) => {
+    const suburbs = await GetSuburbs();
+    for (const suburb of suburbs) {
+        const city = await GetCity(suburb.city_id);
+        const region = await GetRegion(city.region_id);
+        const country = await GetCountry(region.country_id)
+        suburb.city = city.name;
+        suburb.region = region.name;
+        suburb.country = country.name;
+        suburb.country_id = country.id;
+    }
+    res.json(suburbs);
+})
+
+router.get('/suburbs/city', async (req, res) => {
+    const suburbs = await GetSuburbsByCity(req.query.id);
+    for (const suburb of suburbs) {
+        const city = await GetCity(suburb.city_id);
+        const region = await GetRegion(city.region_id);
+        const country = await GetCountry(region.country_id)
+        suburb.city = city.name;
+        suburb.region = region.name;
+        suburb.country = country.name;
+        suburb.country_id = country.id;
+    }
+    res.json(suburbs);
 })
 
 router.get('/city', async (req, res) => {

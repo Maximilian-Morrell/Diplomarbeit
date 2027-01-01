@@ -78,6 +78,26 @@ export async function getCities() {
     }
 }
 
+export async function getSuburbs() {
+    try {
+        const response = await fetch('/api/get/suburbs');
+        return response.json();
+    } catch (error) {
+        console.error('Error fetching cities:', error);
+        throw error;
+    }
+}
+
+export async function getSuburb(id) {
+    try {
+        const response = await fetch('/api/get/suburb?id=' + id);
+        return response.json();
+    } catch (error) {
+        console.error('Error fetching cities:', error);
+        throw error;
+    }
+}
+
 export async function getCity(id) {
     try {
         const response = await fetch('/api/get/city?id=' + id);
@@ -91,6 +111,16 @@ export async function getCity(id) {
 export async function getCitiesByRegion(id) {
     try {
         const response = await fetch('/api/get/cities/region?id=' + id);
+        return response.json();
+    } catch (error) {
+        console.error('Error fetching cities:', error);
+        throw error;
+    }
+}
+
+export async function getSuburbsByCity(id) {
+    try {
+        const response = await fetch('/api/get/suburbs/city?id=' + id);
         return response.json();
     } catch (error) {
         console.error('Error fetching cities:', error);
@@ -660,7 +690,7 @@ export async function getPlaceMapForAdmin(place) {
 export async function LoadPlacesFromOpenStreetMap(cityId, categories, offset) {
 
     try {
-        const places = await fetch(`/api/Geo/LoadPlaces?cityID=${cityId}`, {
+        const places = await fetch(`/api/Geo/LoadPlaces?suburbID=${cityId}`, {
             method: "post",
             headers: {
                 "Content-Type": "application/json",
@@ -682,7 +712,7 @@ export async function LoadPlacesFromOpenStreetMap(cityId, categories, offset) {
 
 export async function UpdatePlace(cityId, categories) {
     try {
-        const places = await fetch(`/api/Geo/LoadPlaces?cityID=${cityId}`, {
+        const places = await fetch(`/api/Geo/LoadPlaces?suburbID=${cityId}`, {
             method: "post",
             headers: {
                 "Content-Type": "application/json",
@@ -703,7 +733,7 @@ export async function UpdatePlace(cityId, categories) {
 
 export async function DeletePlace(cityId, categories) {
     try {
-        const places = await fetch(`/api/Geo/LoadPlaces?cityID=${cityId}`, {
+        const places = await fetch(`/api/Geo/LoadPlaces?suburbID=${cityId}`, {
             method: "post",
             headers: {
                 "Content-Type": "application/json",
@@ -743,6 +773,7 @@ export const generateTrip = async (tripData) => {
         });
 
         const result = await response.json();
+        console.log(result);
         return result;
     } catch (err) {
         console.error(err);

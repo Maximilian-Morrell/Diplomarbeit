@@ -22,7 +22,7 @@ import TripCardFinal from '../UI/Cards/TripCardFinal';
 
 export default function TripDashboard() {
 
-    document.title = "Holidai: Dashboard"
+    document.title = "HolidAI: Dashboard"
     const [value, setValue] = React.useState('0');
     const { user } = useAuth();
     const [tripRequests, setTripRequests] = React.useState([]);

@@ -1,0 +1,90 @@
+{
+    "AIResult":  {
+                     "TripName":  "Sydney Heritage and Culture Tour",
+                     "Description":  "A comprehensive tour of Sydney focusing on its rich history, maritime heritage, and cultural landmarks, including a special visit to an aviation site.",
+                     "days":  [
+                                  {
+                                      "date":  "2027-08-08",
+                                      "name":  "City Landmarks and Maritime Heritage",
+                                      "activities":  [
+                                                         {
+                                                             "activity_id":  2196,
+                                                             "reasonForActivity":  "A historic building providing a taste of classic architecture."
+                                                         },
+                                                         {
+                                                             "activity_id":  2331,
+                                                             "reasonForActivity":  "An interactive experience with various optical illusions."
+                                                         },
+                                                         {
+                                                             "activity_id":  2885,
+                                                             "reasonForActivity":  "A maritime museum showcasing the sea\u0027s role in Australian history."
+                                                         },
+                                                         {
+                                                             "activity_id":  2249,
+                                                             "reasonForActivity":  "A historic sailing vessel and a key part of maritime history."
+                                                         }
+                                                     ]
+                                  },
+                                  {
+                                      "date":  "2027-08-09",
+                                      "name":  "Art and Transport Heritage",
+                                      "activities":  [
+                                                         {
+                                                             "activity_id":  3058,
+                                                             "reasonForActivity":  "A major gallery showcasing a wide range of artworks."
+                                                         },
+                                                         {
+                                                             "activity_id":  2914,
+                                                             "reasonForActivity":  "A museum dedicated to the history of the Opal mining industry."
+                                                         },
+                                                         {
+                                                             "activity_id":  2969,
+                                                             "reasonForActivity":  "A gallery showcasing contemporary art."
+                                                         }
+                                                     ]
+                                  },
+                                  {
+                                      "date":  "2027-08-10",
+                                      "name":  "Iconic Harbour Views",
+                                      "activities":  [
+                                                         {
+                                                             "activity_id":  2223,
+                                                             "reasonForActivity":  "An iconic bridge providing panoramic views of the harbour."
+                                                         },
+                                                         {
+                                                             "activity_id":  2861,
+                                                             "reasonForActivity":  "A museum located within the bridge structure."
+                                                         },
+                                                         {
+                                                             "activity_id":  2192,
+                                                             "reasonForActivity":  "A world-famous architectural landmark and cultural hub."
+                                                         }
+                                                     ]
+                                  },
+                                  {
+                                      "date":  "2027-08-11",
+                                      "name":  "Coastal Escapade",
+                                      "activities":  [
+                                                         {
+                                                             "activity_id":  2232,
+                                                             "reasonForActivity":  "A famous beach for swimming and coastal views."
+                                                         },
+                                                         {
+                                                             "activity_id":  2233,
+                                                             "reasonForActivity":  "A neighboring beach perfect for a coastal stroll."
+                                                         }
+                                                     ]
+                                  },
+                                  {
+                                      "date":  "2027-08-12",
+                                      "name":  "Aviation Day Trip",
+                                      "activities":  [
+                                                         {
+                                                             "activity_id":  2220,
+                                                             "reasonForActivity":  "A site featuring aviation history to satisfy your love for planes."
+                                                         }
+                                                     ]
+                                  }
+                              ]
+                 }
+}

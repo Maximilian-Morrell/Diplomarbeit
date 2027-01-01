@@ -40,24 +40,29 @@ export default function MainHeader() {
 
     return (
         <Box sx={{ margin: '0.5%' }}>
-            <AppBar position="static" sx={{ borderRadius: 0.8, bgcolor: blue[900]}}>
+            <AppBar position="static" sx={{ borderRadius: 0.8, bgcolor: blue[900] }}>
                 <Toolbar>
                     <Link
                         href="/"
                         color="inherit"
                         underline="none"
-                        sx={{ width: '10%' }}
+                        sx={{ width: '10%', display: "flex" }}
                     >
+                        <img src="/api/uploads/Logo.png" style={{ height: "60px", width: "auto", alignSelf: "center" }}></img>
                         <Typography
                             variant="h5"
                             sx={{
                                 flexGrow: 1,
                                 pb: 0,
                                 mb: 0,
-                                fontWeight: 'bolder'
+                                fontWeight: 'bolder',
+                                alignSelf: "center",
+                                pl: 1
                             }}
                         >
-                            Holid.ai
+
+
+                            HolidAI
                         </Typography>
                     </Link>
 
@@ -81,14 +86,6 @@ export default function MainHeader() {
                                     Trips
                                 </Link>
 
-                                <Link
-                                    href="/ittinararies"
-                                    color="inherit"
-                                    underline="none"
-                                    sx={{ mr: 2 }}
-                                >
-                                    Itineraries
-                                </Link>
                             </>
                         )}
 
@@ -104,32 +101,6 @@ export default function MainHeader() {
                                 </Link>
                             )}
 
-                        <Link
-                            href="/AboutUs"
-                            color="inherit"
-                            underline="none"
-                            sx={{ mr: 2 }}
-                        >
-                            About us
-                        </Link>
-
-                        <Link
-                            href="/contact-us"
-                            color="inherit"
-                            underline="none"
-                            sx={{ mr: 2 }}
-                        >
-                            Contact us
-                        </Link>
-
-                        <Link
-                            href="/impressum"
-                            color="inherit"
-                            underline="none"
-                            sx={{ mr: 2 }}
-                        >
-                            Impressum
-                        </Link>
                     </Box>
 
                     <Box
@@ -187,7 +158,7 @@ export default function MainHeader() {
                 onClose={() => setSnackBarOpen(false)}
             >
                 <Alert onClose={() => setSnackBarOpen(false)} severity='info' variant='filled'>
-                        Verify your E-Mail address!
+                    Verify your E-Mail address!
                 </Alert>
             </Snackbar>
         </Box>

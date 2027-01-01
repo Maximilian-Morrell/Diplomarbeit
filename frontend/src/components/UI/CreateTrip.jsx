@@ -32,6 +32,12 @@ export default function CreateTrip(props) {
 
     const { onClose, selectedValue, open, tripRequest, setActiveTripRequest, saveTrip } = props;
 
+    React.useEffect(() => {
+        if(open) {
+            document.title = "HolidAI: New Trip"
+        }
+    })
+
     const handleClose = () => {
         onClose(selectedValue);
         props = null;
@@ -345,8 +351,8 @@ export default function CreateTrip(props) {
                                         numberOfAdults: numberOfAdults,
                                         numberOfTeens: numberOfTeens,
                                         numberOfChildren: numberOfChildren,
-                                        arrivalAtDestination: arrivalDate,
-                                        depatureFromDestination: depatureDate,
+                                        arrivalAtDestination: dayjs(arrivalDate).format("YYYY-MM-DD"),
+                                        depatureFromDestination: dayjs(depatureDate).format("YYYY-MM-DD"),
                                         types: selectedTypes.map(id => ({
                                             name: types.find(type => type.id === id)?.name,
                                             description: types.find(type => type.id === id)?.description

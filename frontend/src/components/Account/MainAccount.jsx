@@ -5,6 +5,7 @@ import { changePassword, ResendVerificationLink, updateUser } from "../../API/Ap
 
 
 export default function MainAccount() {
+    document.title = "HolidAI: Account"
     const { user, setUser } = useAuth();
 
     const [formData, setFormData] = useState({ firstName: "", lastName: "", username: "", email: "", bio: "", birthDay: null });

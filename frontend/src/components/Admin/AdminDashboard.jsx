@@ -24,6 +24,7 @@ import OSMLoadPlacesDialog from "../UI/Admin/OSMLoadPlacesDialog";
 import GeoTab from "../UI/Admin/GeoTab";
 
 export default function AdminDashboard() {
+    document.title = "HolidAI: Admin"
     const [value, setValue] = React.useState("0");
     const [cities, setCities] = React.useState([]);
     const [countries, setCountries] = React.useState([]);
@@ -107,7 +108,7 @@ export default function AdminDashboard() {
                 <Box sx={{ display: "flex", alignItems: "center", width: "100%" }}>
                     <TabList onChange={handleChange} aria-label="tabs" sx={{ borderColor: "divider", flexGrow: 1 }}>
                         {hasPermission("PlacesAdmin") && <Tab label="Data" value="0" />}
-                        {hasPermission("PlacesAdmin") && <Tab label="Places" value="1" />}
+                        {hasPermission("PlacesAdmin") && <Tab label="Activities" value="1" />}
                         {hasPermission("PlacesAdmin") && <Tab label="Types" value="2" />}
                         {hasPermission("UserAdmin") && <Tab label="Users" value="3" />}
                         {hasPermission("PlacesAdmin") && <Tab label="Interests" value="4" />}
